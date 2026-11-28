@@ -4,9 +4,11 @@
 # [project]
 #   name     el nombre del proyecto: enlace de la barra lateral a la portada
 #   brand    el texto de la barra de marca (por defecto, name)
-#   system   dónde queda el sistema en la salida, con su versión: design-system/vX.Y.
-#            Sale de la copia de la skill, o de vendor/design-system/vX.Y/ si el sitio
-#            fija la suya. Tiene que coincidir con la versión de la copia que se usa.
+#   system   por defecto, nada: las páginas enlazan el sistema en jsDelivr, fijado
+#            al tag de la versión de la skill, y la salida no lleva copia. Otra
+#            versión: su URL (…/asprog-design-system@vX.Y.Z/system). Para verlo sin
+#            red: design-system/vX.Y, y build copia ahí la copia de la skill (o la
+#            de vendor/design-system/vX.Y/ si el sitio fija la suya).
 #   home     el texto de la portada en Markdown (por defecto, home.md)
 #
 # [[section]]           una sección de la barra, en orden
@@ -21,7 +23,6 @@
 [project]
 name = "{{Nombre del proyecto}}"
 brand = "{{repo}} / docs"
-system = "design-system/v{{X.Y}}"
 home = "home.md"
 
 [[section]]

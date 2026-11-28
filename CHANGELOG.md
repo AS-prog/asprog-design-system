@@ -2,6 +2,21 @@
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y la versión, [SemVer](https://semver.org/lang/es/).
 
+## 0.22.0 · 2026-11-28
+
+El sistema se referencia en vez de copiarse en cada proyecto (#45).
+
+### Cambiado
+- `site.py`: sin `system` en `site.toml`, las páginas enlazan el sistema en jsDelivr fijado al tag de la versión del plugin (`https://cdn.jsdelivr.net/gh/AS-prog/asprog-design-system@vX.Y.Z/system`). Antes copiaba el sistema a `docs/design-system/vX.Y/`. Un proyecto que quiera verlo sin red pone `system = "docs/design-system"` y ejecuta `site.py vendor`.
+- `site.py vendor` deja una sola versión: copia la del plugin y borra las anteriores (`v0.7/` … `v0.21/`). Sin `system` como carpeta, no copia nada y dice cómo pedir la copia.
+- `site.py build` lleva las hojas de cada página del mapa a la versión de `site.toml` también con copia, no solo con jsDelivr. Las páginas fechadas del ejemplo pasan de `v0.7`, `v0.13` y `v0.20` a la actual.
+- `site-md`: sin `system`, las páginas enlazan el sistema en jsDelivr y `dist/` no lleva copia. `system = "design-system/vX.Y"` mantiene la copia para verlo sin red. Una URL sin tag falla.
+- `single`: el destino `file` pide las fuentes al tag del sistema en jsDelivr (`--fonts cdn`, nuevo y por defecto) y la página pasa de unos 740 KB a unos 25 KB. `--fonts embed` las mete dentro para el correo o lo que se lea sin red. `artifact` sigue con Google Fonts.
+- El ejemplo (`examples/sample-project/`) guarda solo la copia de la versión actual (de 10 MB a 0,7 MB), para poder abrirse desde la nube, que no llega a jsDelivr.
+
+### Añadido
+- `npm test` prueba el sitio del ejemplo sin `system` (todo enlaza el tag, nada se copia), `site-md` sin `system` y con una URL sin tag, y `single` con `cdn` y con `embed`.
+
 ## 0.21.0 · 2026-11-28
 
 ### Añadido

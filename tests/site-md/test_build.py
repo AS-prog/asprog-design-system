@@ -158,6 +158,29 @@ def test_build_writes_self_contained_site_that_passes_delphos_check(tmp_path):
         assert "cumple el sistema de diseño" in res.lint
 
 
+def test_without_system_pages_link_the_tag_on_jsdelivr_and_nothing_is_copied(tmp_path):
+    root = _site(tmp_path)
+    toml = root / "site.toml"
+    toml.write_text(toml.read_text().replace(f'system = "design-system/{VER}"\n', ""))
+    full = (BUNDLED_SYSTEM / "VERSION").read_text().strip()
+    cdn = f"https://cdn.jsdelivr.net/gh/AS-prog/asprog-design-system@v{full}/system"
+    build(root, root / "dist")
+    page = (root / "dist" / "a" / "demo.html").read_text()
+    for sheet in ("tokens.css", "css/base.css", "css/document.css", "css/library.css"):
+        assert f'href="{cdn}/{sheet}"' in page
+    assert f'src="{cdn}/js/library-fold.js"' in page
+    assert f"v{full}" in page
+    assert not (root / "dist" / "design-system").exists()
+
+
+def test_a_url_without_a_tag_fails(tmp_path):
+    root = _site(tmp_path)
+    toml = root / "site.toml"
+    toml.write_text(toml.read_text().replace(f"design-system/{VER}", "https://cdn.jsdelivr.net/gh/AS-prog/asprog-design-system/system"))
+    with pytest.raises(ContentError, match="fijada a un tag"):
+        check(root)
+
+
 def test_pages_must_match_the_map(tmp_path):
     root = _site(tmp_path)
     (root / "content" / "a" / "extra.md").write_text("---\ntitle: x\nlede: y\ndate: 2026-11-19\n---\n")

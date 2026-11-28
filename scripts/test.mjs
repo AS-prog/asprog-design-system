@@ -90,25 +90,25 @@ catch { errors.push('las pruebas de un solo fichero fallan: node scripts/test-si
     cpSync(join(ROOT, 'examples', 'sample-project'), tmp, { recursive: true, filter: (f) => !f.includes(join('docs', 'design-system')) });
     const toml = join(tmp, 'docs', 'site', 'site.toml');
     const text = readFileSync(toml, 'utf8');
-    writeFileSync(toml, /^system\s*=/m.test(text) ? text.replace(/^system\s*=.*$/m, `system = "${CDN}"`) : text.replace(/^\[project\]$/m, `[project]\nsystem = "${CDN}"`));
+    writeFileSync(toml, text.replace(/^system\s*=.*\n/m, ''));
     const site = (...a) => execFileSync('uv', ['run', '--quiet', '--no-project', '--with', 'markdown', 'python', join(PLUGIN, 'skills', 'site', 'scripts', 'site.py'), ...a, '--root', tmp], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
     site('vendor');
-    if (files(tmp).some((f) => f.includes('design-system'))) errors.push('site.py vendor con system como URL ha copiado el sistema');
+    if (files(tmp).some((f) => f.includes('design-system'))) errors.push('site.py vendor sin system ha copiado el sistema: el valor por defecto es la URL');
     site('build');
     site('new', 'document', 'registro/prueba/nueva.html', '--title', 'Nueva');
     const mapped = files(tmp, (f) => f.endsWith('.html'));
     for (const f of mapped) {
       const src = readFileSync(f, 'utf8');
-      if (/design-system\/v\d/.test(src)) errors.push(`con system como URL, ${relative(tmp, f)} aún enlaza una copia del sistema`);
+      if (/design-system\/v\d/.test(src)) errors.push(`sin system, ${relative(tmp, f)} aún enlaza una copia del sistema`);
     }
     const index = readFileSync(join(tmp, 'index.html'), 'utf8');
     for (const want of ['/tokens.css', '/css/base.css', '/css/document.css', '/css/library.css', '/js/library-fold.js']) {
-      if (!index.includes(CDN + want)) errors.push(`con system como URL, index.html no enlaza ${CDN + want}`);
+      if (!index.includes(CDN + want)) errors.push(`sin system, index.html no enlaza ${CDN + want}`);
     }
     if (!readFileSync(join(tmp, 'registro', 'prueba', 'nueva.html'), 'utf8').includes(`${CDN}/tokens.css`)) errors.push('site.py new no pone la URL del sistema en la plantilla');
     try { run('node', [join(PLUGIN, 'skills', 'check', 'scripts', 'delphos-check'), join(tmp, 'index.html')], { stdio: ['inherit', 'ignore', 'inherit'] }); }
     catch { errors.push('delphos-check no acepta la portada con el sistema en jsDelivr'); }
-  } catch (e) { errors.push(`site.py con system como URL falla: ${e.stderr?.toString().trim() || e.message}`); }
+  } catch (e) { errors.push(`site.py con el sistema en jsDelivr falla: ${e.stderr?.toString().trim() || e.message}`); }
   finally { rmSync(tmp, { recursive: true, force: true }); }
 }
 

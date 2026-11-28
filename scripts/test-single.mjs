@@ -37,8 +37,10 @@ try {
   const page = fill(readFileSync(file, 'utf8')).replace('</article>', `${DIAGRAM}\n</article>`);
   writeFileSync(file, page);
   assert.match(page, /^<!doctype html>/, 'el destino file lleva su documento completo');
-  assert.match(page, /fonts=embed/, 'el destino file mete las fuentes por defecto');
-  assert.doesNotMatch(page, /https?:\/\//, 'el destino file no pide nada a la red');
+  assert.match(page, /fonts=cdn/, 'el destino file pide las fuentes a jsDelivr por defecto');
+  const urls = [...page.matchAll(/https?:\/\/[^"')\s]+/g)].map((m) => m[0]);
+  assert.ok(urls.length > 0 && urls.every((u) => /^https:\/\/cdn\.jsdelivr\.net\/gh\/AS-prog\/asprog-design-system@v\d+\.\d+\.\d+\/system\/fonts\/[\w-]+\.woff2$/.test(u)), `el destino file solo pide las woff2 al tag del sistema:\n${urls.join('\n')}`);
+  assert.ok(page.length < 120000, `con fuentes cdn la página pesa poco (${page.length} bytes)`);
   assert.doesNotMatch(page, /data-theme="auto"/, 'el destino file no fija data-theme');
   r = check(file);
   assert.equal(r.status, 0, `la página generada pasa delphos-check:\n${r.stderr}`);
@@ -48,6 +50,16 @@ try {
   r = node(SINGLE, 'build', file);
   assert.equal(r.status, 0, r.stderr);
   assert.equal(readFileSync(file, 'utf8'), page, 'single-html build no cambia una página al día');
+
+  const offline = join(tmp, 'sin-red.html');
+  r = node(SINGLE, 'new', offline, '--title', 'Informe de riego', '--fonts', 'embed');
+  assert.equal(r.status, 0, r.stderr);
+  const embedded = fill(readFileSync(offline, 'utf8'));
+  assert.match(embedded, /fonts=embed/, 'con --fonts embed las fuentes van dentro');
+  assert.doesNotMatch(embedded, /https?:\/\//, 'con --fonts embed no pide nada a la red');
+  writeFileSync(offline, embedded);
+  r = check(offline);
+  assert.equal(r.status, 0, `la página con las fuentes dentro pasa delphos-check:\n${r.stderr}`);
 
   const bad = (name, html, rule) => {
     const f = join(tmp, name);

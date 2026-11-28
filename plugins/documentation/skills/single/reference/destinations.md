@@ -5,8 +5,8 @@ Qué cambia según dónde acaba la página. El esqueleto, las clases y los diagr
 | Destino | `--target` | Fuentes | Qué lleva | Límite |
 |---|---|---|---|---|
 | Artifact de claude.ai | `artifact` | `google` | Sin `<!doctype>`, `<html>`, `<head>` ni `<body>` propios: el visor pone el documento. Sí lleva `<title>` y `meta[name=description]` | 16 MB |
-| Artefacto de una issue de GitHub | `file` | `embed` | El documento completo | El de GitHub para artefactos |
-| Fichero suelto o enlace | `file` | `embed` | El documento completo. Se abre con doble clic y sin red | Ninguno práctico |
+| Artefacto de una issue de GitHub | `file` | `cdn` | El documento completo | El de GitHub para artefactos |
+| Fichero suelto o enlace | `file` | `cdn` | El documento completo. Se abre con doble clic; sin red, con las fuentes de respaldo | Ninguno práctico |
 | Adjunto de correo | `file` | `embed` | El documento completo | El del correo, a menudo 10 a 25 MB |
 
 ## Artifact de claude.ai
@@ -19,7 +19,8 @@ Qué cambia según dónde acaba la página. El esqueleto, las clases y los diagr
 
 ## Fichero, issue o correo
 
-- Las fuentes van dentro como data URI (unos 700 KB en total). Así la página no pide nada a nadie y se ve igual sin red, en `file://` o en un visor de correo que bloquea lo remoto.
-- Si el peso importa más que verse sin red, `--fonts google` deja la página en unos 25 KB. Sin red, cae a las fuentes de respaldo.
+- Por defecto (`cdn`) las fuentes salen del tag del sistema en jsDelivr, el mismo que la versión del bloque, y la página pesa unos 25 KB. Sin red, los estilos siguen dentro y solo cae a las fuentes de respaldo.
+- Para el correo o lo que tenga que verse igual sin red, `--fonts embed` mete las fuentes como data URI (unos 700 KB en total). Así la página no pide nada a nadie, ni en `file://` ni en un visor de correo que bloquea lo remoto.
+- `--fonts google` también pesa unos 25 KB, pero depende de Google.
 - Un enlace a otra página del repo no lleva a nada fuera de él. Si hace falta, se enlaza por su URL de GitHub.
 - Para un issue: `gh issue artifact create <N> <ruta.html>`. El nombre del fichero solo lleva letras, números, puntos, guiones y guiones bajos.

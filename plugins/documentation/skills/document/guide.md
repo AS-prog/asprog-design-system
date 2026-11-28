@@ -12,12 +12,12 @@ La identidad es **Delphos** sobre **Cobalt Grid**: papel crema, una sola tinta (
 <link rel="stylesheet" href="<sistema>/css/document.css" />
 ```
 
-`<sistema>` es la copia fijada del proyecto, `docs/design-system/vX.Y/`, con ruta relativa a la página. La pone `site.py vendor` y la calcula `site.py new`.
+`<sistema>` es el sistema en jsDelivr fijado a un tag, `https://cdn.jsdelivr.net/gh/AS-prog/asprog-design-system@vX.Y.Z/system`, o, si el proyecto lo quiere ver sin red, su copia `docs/design-system/vX.Y/` con ruta relativa a la página (la pone `site.py vendor`). Lo calcula `site.py new` desde `site.toml`.
 
 - Una **vista generada** (tablero, panel) añade `css/view.css` en cuarto lugar y usa `.view` en lugar de `.doc`.
 - Una página de un **sitio** lleva al final `css/library.css`, entre `<!-- site:css -->` y `<!-- /site:css -->`. No se escribe a mano: la pone `site.py build`.
 - Nada más. Ninguna página pide nada a un tercero: ni fuentes de Google, ni CDN, ni iconos. La única excepción es un Artifact de un solo fichero (skill `single`), que toma las fuentes de Google Fonts porque su visor no deja cargar otras.
-- Subir de versión es un cambio propio: `site.py vendor` deja la nueva al lado y las páginas se mueven cuando alguien las regenera.
+- Subir de versión es un cambio propio: `site.py build` lleva todas las páginas del mapa a la versión nueva (con copia, después de `site.py vendor`).
 
 ## 2. El esqueleto
 

@@ -3,16 +3,14 @@ from __future__ import annotations
 
 import re
 import shutil
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import List
 
 from . import adapters, layout
-from .domain import ContentError, Page, RenderedPage, SiteMap
+from .domain import CDN_SYSTEM, ContentError, Page, RenderedPage, SiteMap, is_url
 from .markdown import Renderer
 
-# La skill lleva su copia del sistema (`site/system/`) y la hermana `check/` lleva delphos-check.
-# Un sitio puede fijar otra copia en <root>/vendor/ (design-system/vX.Y/ y check/): manda esa.
 SKILL = Path(__file__).resolve().parents[2]
 BUNDLED_SYSTEM = SKILL / "system"
 BUNDLED_CHECK = SKILL.parent / "check"
@@ -40,8 +38,17 @@ class BuildResult:
     lint: str = ""
 
 
+def bundled_version() -> str:
+    path = BUNDLED_SYSTEM / "VERSION"
+    if not path.is_file():
+        raise ContentError(f"falta la copia del sistema de la skill: {BUNDLED_SYSTEM}")
+    return path.read_text(encoding="utf-8").strip()
+
+
 def _load(dirs: SiteDirs):
     site = SiteMap.from_config(adapters.read_site_map(dirs.site_map))
+    if not site.system:
+        site = replace(site, system=CDN_SYSTEM.format(version=bundled_version()))
     figures = adapters.FigureStore(dirs.figs)
     renderer = Renderer(figures.load)
     listed = {e.path for e in site.entries() if e.path}
@@ -64,9 +71,7 @@ def system_source(dirs: SiteDirs, site: SiteMap) -> Path:
     vendored = dirs.vendor / site.system
     if vendored.is_dir():
         return vendored
-    if not (BUNDLED_SYSTEM / "VERSION").is_file():
-        raise ContentError(f"falta la copia del sistema: ni {vendored} ni {BUNDLED_SYSTEM}")
-    bundled = (BUNDLED_SYSTEM / "VERSION").read_text(encoding="utf-8").strip()
+    bundled = bundled_version()
     expected = "v" + ".".join(bundled.split(".")[:2])
     if Path(site.system).name != expected:
         raise ContentError(f"site.toml pide {site.system} y la skill trae {bundled}: "
@@ -81,6 +86,11 @@ def checker_dir(dirs: SiteDirs) -> Path:
 
 
 def _version(dirs: SiteDirs, site: SiteMap) -> str:
+    if is_url(site.system):
+        m = re.search(r"@v?(\d+\.\d+\.\d+)/", site.system + "/")
+        if not m:
+            raise ContentError(f"system = {site.system}: la URL va fijada a un tag, @vX.Y.Z")
+        return m.group(1)
     path = system_source(dirs, site) / "VERSION"
     if not path.is_file():
         raise ContentError(f"falta VERSION en la copia del sistema: {path}")
@@ -113,7 +123,8 @@ def build(root: Path, out_dir: Path) -> BuildResult:
     if out_dir.exists():
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True)
-    adapters.copy_design_system(system_source(dirs, site), out_dir / site.system)
+    if not is_url(site.system):
+        adapters.copy_design_system(system_source(dirs, site), out_dir / site.system)
     for rp in rendered:
         adapters.write(out_dir / rp.page.href, layout.render_page(site, rp, renderer.inline, version))
     title, lede, body, description = _home(dirs, site, renderer)

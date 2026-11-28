@@ -31,7 +31,7 @@
 ├── metodo/
 ├── docs/
 │   ├── agents/               issue-tracker.md, triage-labels.md, domain.md
-│   ├── design-system/vX.Y/   la copia del sistema (site.py vendor)
+│   ├── design-system/vX.Y/   solo si se lee sin red: la copia del sistema (site.py vendor)
 │   └── site/                 site.toml y home.md
 └── .scratch/<área>/<tema>/   fichas, specs, mapas; .scratch/<área>/incidencias/
 ```

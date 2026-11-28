@@ -51,12 +51,12 @@ Para documentar un proyecto con Claude Code:
 
 En claude.ai: Customize > Plugins > Add marketplace con `AS-prog/asprog-design-system`. Para fijarlo en un proyecto, copia `plugins/documentation/examples/project-settings.json` a su `.claude/settings.json`.
 
-Después, en el repo de gestión del proyecto, la skill `site` lo prepara: `site.toml` y `home.md` en `docs/site/`, la copia del sistema en `docs/design-system/vX.Y/` y la portada.
+Después, en el repo de gestión del proyecto, la skill `site` lo prepara: `site.toml` y `home.md` en `docs/site/`, y la portada. Las páginas enlazan el sistema en jsDelivr, fijado al tag de la versión: el proyecto no guarda copia.
 
 ## Cómo funciona
 
 - **Una sola fuente.** `system/` es el sistema; el plugin lleva una copia porque Claude Code no le deja mirar fuera de su carpeta. `npm run build` la renueva y `npm test` falla si se queda atrás.
-- **Las páginas no piden nada fuera del repo.** Cada proyecto lleva su copia fijada del sistema (`site.py vendor`) y las páginas la enlazan con rutas relativas: se abren con doble clic, sin red.
+- **El sistema se referencia, no se copia.** Las páginas solo piden fuera del repo el propio sistema, en jsDelivr y fijado a un tag. Lo que tenga que verse sin red pide su copia (`site.py vendor` con `system` como carpeta, o `single --fonts embed`).
 - **El método es común; los nombres son de cada proyecto.** El `AGENTS.md` del repo de gestión dice sus repos, su servicio y su glosario, y manda sobre el método donde lo concreta.
 
 ## Desarrollar
@@ -64,7 +64,7 @@ Después, en el repo de gestión del proyecto, la skill `site` lo prepara: `site
 ```
 npm run build      # tokens.css desde tokens.json; copia del sistema y classes.json en el plugin; versión en los manifiestos
 npm test           # tokens y contrastes, hojas sin valores a mano, copias al día, delphos-check sobre el ejemplo y los diagramas, sitio del ejemplo al día
-npm run example    # regenera la copia del sistema y el sitio del ejemplo
+npm run example    # regenera la copia del sistema del ejemplo (solo la versión actual) y su sitio
 ```
 
 Hace falta Node 18+ y `uv` (o Python 3.11+ con `markdown`). La guía para agentes que cambian este repo está en [`AGENTS.md`](AGENTS.md); los cambios, en [`CHANGELOG.md`](CHANGELOG.md).

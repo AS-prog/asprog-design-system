@@ -22,8 +22,8 @@ $M build --root docs/site     # genera docs/site/dist/ y le pasa delphos-check
 
 Un proyecto nuevo:
 
-1. Copia `<site>/templates/site-md/` a `docs/site/`. Rellena lo que va entre `{{…}}` y pon en `system` la versión de esta skill: `design-system/vX.Y`, la de `<site>/system/VERSION`.
-2. `$M build`. `dist/` no entra en git. Se abre con doble clic, o se publica como artefacto o en el tailnet.
+1. Copia `<site>/templates/site-md/` a `docs/site/` y rellena lo que va entre `{{…}}`. `system` no se pone: las páginas enlazan el sistema en jsDelivr, fijado al tag de esta skill (abajo, «Copia o jsDelivr»).
+2. `$M build`. `dist/` no entra en git y no lleva copia del sistema. Se abre con doble clic (con red), o se publica como artefacto o en el tailnet.
 
 Una página: `content/<sección>/<nombre>.md` sale en `dist/<sección>/<nombre>.html`. Lleva frontmatter con `title`, `lede` (admite `código` y enlaces), `date` y, si hace falta, `description`, `meta` (más filas de la ficha) y `source` (el pie). El cuerpo empieza en `##`; con cuatro secciones o más sale el índice. Después se añade al mapa con `path` y `type`.
 
@@ -43,7 +43,7 @@ Lo que Markdown no tiene:
 
 Nada de `<style>`, hojas propias ni HTML en bruto: el build y `delphos-check` lo rechazan. Un enlace a otro `.md` del sitio pasa a su `.html`, y falla si la página no existe. Un enlace al artefacto de una página migrada (`was` en el mapa) pasa a la página.
 
-El sistema sale de la copia de esta skill. Si el sitio necesita quedarse en una versión, se fija en `docs/site/vendor/design-system/vX.Y/` y `vendor/check/`, y entonces mandan esas. Para subir de versión: actualizar el paquete (o la copia de `vendor/`), cambiar `system` y reconstruir.
+Sin `system`, las páginas enlazan `https://cdn.jsdelivr.net/gh/AS-prog/asprog-design-system@vX.Y.Z/system`, con la versión de esta skill. Otra versión: su URL en `system`. Para verlo sin red, `system = "design-system/vX.Y"`: `build` copia el sistema de la skill a `dist/`, o el de `docs/site/vendor/design-system/vX.Y/` (y `vendor/check/`) si el sitio fija el suyo.
 
 Migrar un artefacto HTML:
 
@@ -64,7 +64,7 @@ S="uv run --no-project --with markdown python <site>/scripts/site.py"
 ### Un proyecto nuevo
 
 1. Copia `<site>/templates/site/site.toml` y `home.md` a `docs/site/` y rellena lo que va entre `{{…}}`: el nombre, la marca, las secciones (una por parte del sistema, en el orden en que fluyen los datos; «Método» primero) y la portada.
-2. Elige cómo llega el sistema (abajo, «Copia o jsDelivr»). Con copia, `$S vendor` lo deja en `docs/design-system/vX.Y/`, que entra en git. Con jsDelivr, `system` en `site.toml` es la URL fijada a un tag y no hay nada que copiar.
+2. El sistema llega de jsDelivr, fijado al tag de esta skill: `system` no se pone y no hay nada que copiar. Solo si la documentación tiene que verse sin red, `system = "docs/design-system"` y `$S vendor` (abajo, «Copia o jsDelivr»).
 3. `$S build`: escribe `index.html` y pone la barra en las páginas del mapa.
 
 ### Una página nueva
@@ -85,16 +85,16 @@ Con `palette = "<id>"` en `[project]` de `site.toml` (una de `color.palettes` de
 
 `[project] system` en `site.toml` decide de dónde salen las hojas, los tokens, las fuentes y `library-fold.js`:
 
-| | Copia (por defecto) | jsDelivr |
+| | jsDelivr (por defecto) | Copia |
 |---|---|---|
-| `system` | `docs/design-system` | `https://cdn.jsdelivr.net/gh/AS-prog/asprog-design-system@v0.14.0/system` |
-| En el repo | `docs/design-system/vX.Y/`, ≈ 0,6 MB por versión | Nada |
-| Sin red | Se ve igual, con doble clic | El contenido sin estilos |
-| Subir de versión | `$S vendor` y regenerar las páginas | Cambiar el tag y `$S build` |
+| `system` | Sin poner: el tag de esta skill. U otra URL, `https://cdn.jsdelivr.net/gh/AS-prog/asprog-design-system@vX.Y.Z/system` | `docs/design-system` |
+| En el repo | Nada | `docs/design-system/vX.Y/`, ≈ 0,7 MB, una sola versión |
+| Sin red | El contenido sin estilos | Se ve igual, con doble clic |
+| Subir de versión | Actualizar el plugin (o cambiar el tag) y `$S build` | Actualizar el plugin, `$S vendor` y `$S build` |
 
-Con copia, cada versión queda junto a la anterior (`v0.12/`, `v0.13/`…): las páginas viejas siguen en la suya y la carpeta que nadie enlaza se borra en un commit propio. Con jsDelivr, `build` lleva las hojas de cada página del mapa al tag de `site.toml` (también las que enlazaban una copia), así que el repo nunca tiene dos versiones. Conviene jsDelivr cuando hay varias páginas o artefactos sueltos que se quedarían atrás; la copia, cuando la documentación se lee sin red.
+En los dos casos, `build` lleva las hojas de cada página del mapa a la versión de `site.toml`, también las de una página fechada: el repo nunca tiene dos versiones. Con copia, `vendor` deja solo la versión actual y borra las anteriores. La copia es para la documentación que se lee sin red; el ejemplo de este repo la usa para poder abrirse desde una sesión en la nube, que no llega a jsDelivr.
 
-Para pasar un proyecto de la copia a jsDelivr: pon la URL en `system`, ejecuta `$S build`, comprueba con `delphos-check` que ninguna página del mapa enlaza ya la copia y borra `docs/design-system/` en el mismo commit. `delphos-check` valida las clases contra el `classes.json` del tag que enlaza la página.
+Para pasar un proyecto de la copia a jsDelivr: quita `system` de `site.toml`, ejecuta `$S build`, comprueba con `delphos-check` que ninguna página del mapa enlaza ya la copia y borra `docs/design-system/` entero en el mismo commit (queda en el historial de git, y cada versión sigue en jsDelivr por su tag). `delphos-check` valida las clases contra el `classes.json` del tag que enlaza la página.
 
 ## Cómo se ve
 

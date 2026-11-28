@@ -8,8 +8,9 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const SYSTEM = join(HERE, '..', '..', 'site', 'system');
 const TEMPLATE = join(HERE, '..', 'templates', 'single.html');
 const TARGETS = ['file', 'artifact'];
-const FONTS = ['embed', 'google'];
-const DEFAULT_FONTS = { file: 'embed', artifact: 'google' };
+const FONTS = ['cdn', 'embed', 'google'];
+const DEFAULT_FONTS = { file: 'cdn', artifact: 'google' };
+const CDN = 'https://cdn.jsdelivr.net/gh/AS-prog/asprog-design-system@';
 const GOOGLE_FONTS = 'https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400..600&family=Newsreader:ital,wght@0,300..400;1,300..400&display=swap';
 const BLOCK = /([ \t]*)<!-- single:style([^>]*?)-->([\s\S]*?)<!-- \/single:style -->/;
 
@@ -34,16 +35,16 @@ export function parseMarker(attrs) {
   return out;
 }
 
-function embeddedFaces() {
+function fontFaces(source) {
   const tokens = readFileSync(join(SYSTEM, 'tokens.css'), 'utf8');
-  return [...tokens.matchAll(/@font-face\s*\{[^}]*\}/g)].map((m) => m[0].replace(/url\("([^"]+)"\)/g, (_, file) => {
-    const data = readFileSync(join(SYSTEM, file)).toString('base64');
-    return `url("data:font/woff2;base64,${data}")`;
-  })).join('\n');
+  return [...tokens.matchAll(/@font-face\s*\{[^}]*\}/g)].map((m) => m[0].replace(/url\("([^"]+)"\)/g, (_, file) => `url("${source(file)}")`)).join('\n');
 }
 
+const embedded = (file) => `data:font/woff2;base64,${readFileSync(join(SYSTEM, file)).toString('base64')}`;
+const fromCdn = (file) => `${CDN}v${systemVersion()}/system/${file}`;
+
 export function styleBlock(fonts, indent = '') {
-  if (!FONTS.includes(fonts)) fail(`fuentes «${fonts}»: usa ${FONTS.join(' o ')}`);
+  if (!FONTS.includes(fonts)) fail(`fuentes «${fonts}»: usa ${FONTS.join(', ')}`);
   const css = readFileSync(join(SYSTEM, 'standalone.css'), 'utf8').trim();
   const parts = [];
   if (fonts === 'google') {
@@ -52,7 +53,7 @@ export function styleBlock(fonts, indent = '') {
     parts.push(`<link rel="stylesheet" href="${GOOGLE_FONTS}" />`);
     parts.push(`<style>\n${css}\n</style>`);
   } else {
-    parts.push(`<style>\n${embeddedFaces()}\n\n${css}\n</style>`);
+    parts.push(`<style>\n${fontFaces(fonts === 'cdn' ? fromCdn : embedded)}\n\n${css}\n</style>`);
   }
   const inner = '\n' + parts.map((p) => indent + p).join('\n') + '\n' + indent;
   return `<!-- single:style v${systemVersion()} fonts=${fonts} sha256=${digest(inner)} -->${inner}<!-- /single:style -->`;
@@ -100,7 +101,7 @@ function report(out, html) {
 function main() {
   const opts = args(process.argv.slice(2));
   const [cmd, file] = opts._;
-  const usage = 'uso: single-html new <ruta.html> --title "…" [--target file|artifact] [--fonts embed|google]\n     single-html build <ruta.html> [--fonts embed|google]';
+  const usage = 'uso: single-html new <ruta.html> --title "…" [--target file|artifact] [--fonts cdn|embed|google]\n     single-html build <ruta.html> [--fonts cdn|embed|google]';
   if (!cmd || !file) fail(usage);
   if (!/^[A-Za-z0-9._-]+$/.test(basename(file))) fail(`el nombre ${basename(file)} solo puede llevar letras, números, puntos, guiones y guiones bajos`);
   if (cmd === 'new') {
