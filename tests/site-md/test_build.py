@@ -22,8 +22,6 @@ def renderer(figs=None):
     return Renderer(load)
 
 
-# ---- markdown ----
-
 def test_plain_markdown_has_no_classes():
     html, _ = renderer().render("Texto **fuerte** y `code`.\n\n- uno\n- dos\n")
     assert "class=" not in html
@@ -77,8 +75,6 @@ def test_code_fence_escaped():
     assert '<pre><code class="language-markdown"># &lt;b&gt;' in html
 
 
-# ---- site map and layout ----
-
 MAP = {
     "project": {"name": "P", "system": f"design-system/{VER}"},
     "section": [
@@ -123,8 +119,6 @@ def test_relink_md_links_between_pages():
     with pytest.raises(ContentError):
         relink('<a href="../a/nada.md">n</a>', {}, "b/otra.html", pages)
 
-
-# ---- end to end ----
 
 def _site(tmp_path: Path) -> Path:
     root = tmp_path / "site"
@@ -196,8 +190,6 @@ def test_a_map_for_another_version_needs_its_own_copy(tmp_path):
         check(root)
 
 
-# ---- extensions for the migration ----
-
 def test_cell_marks_map_to_state_classes():
     html, _ = renderer().render("| A |\n|---|\n| ✗ fuera |\n| ~ a medias |\n")
     assert '<td class="g-stop">fuera</td>' in html and '<td class="g-warn">a medias</td>' in html
@@ -239,8 +231,6 @@ def test_raw_html_only_br():
     with pytest.raises(ContentError, match="solo <br>"):
         renderer().render("a <b>x</b>\n")
 
-
-# ---- migrate ----
 
 ORIGINAL = """<!doctype html><html><head><meta name="description" content="Desc." /><style>tr.doc-done td{}</style></head>
 <body><div class="doc"><header class="doc-bar"><span class="doc-brand">marca</span></header>
