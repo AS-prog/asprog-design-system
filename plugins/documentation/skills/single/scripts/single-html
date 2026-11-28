@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -9,6 +9,7 @@ const SYSTEM = join(HERE, '..', '..', 'site', 'system');
 const TEMPLATE = join(HERE, '..', 'templates', 'single.html');
 const TARGETS = ['file', 'artifact'];
 const FONTS = ['embed', 'google'];
+const BASE_PALETTE = 'delphos';
 const DEFAULT_FONTS = { file: 'embed', artifact: 'google' };
 const GOOGLE_FONTS = 'https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400..600&family=Newsreader:ital,wght@0,300..400;1,300..400&display=swap';
 const BLOCK = /([ \t]*)<!-- single:style([^>]*?)-->([\s\S]*?)<!-- \/single:style -->/;
@@ -42,9 +43,20 @@ function embeddedFaces() {
   })).join('\n');
 }
 
-export function styleBlock(fonts, indent = '') {
+export function palettes() {
+  const dir = join(SYSTEM, 'standalone');
+  const brand = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.css')).map((f) => f.slice(0, -4)).sort() : [];
+  return [BASE_PALETTE, ...brand];
+}
+
+function standaloneSheet(palette) {
+  if (!palettes().includes(palette)) fail(`paleta «${palette}»: usa ${palettes().join(', ')}`);
+  return palette === BASE_PALETTE ? join(SYSTEM, 'standalone.css') : join(SYSTEM, 'standalone', `${palette}.css`);
+}
+
+export function styleBlock(fonts, indent = '', palette = BASE_PALETTE) {
   if (!FONTS.includes(fonts)) fail(`fuentes «${fonts}»: usa ${FONTS.join(' o ')}`);
-  const css = readFileSync(join(SYSTEM, 'standalone.css'), 'utf8').trim();
+  const css = readFileSync(standaloneSheet(palette), 'utf8').trim();
   const parts = [];
   if (fonts === 'google') {
     parts.push(`<link rel="preconnect" href="https://fonts.googleapis.com" />`);
@@ -55,14 +67,17 @@ export function styleBlock(fonts, indent = '') {
     parts.push(`<style>\n${embeddedFaces()}\n\n${css}\n</style>`);
   }
   const inner = '\n' + parts.map((p) => indent + p).join('\n') + '\n' + indent;
-  return `<!-- single:style v${systemVersion()} fonts=${fonts} sha256=${digest(inner)} -->${inner}<!-- /single:style -->`;
+  const named = palette === BASE_PALETTE ? '' : ` palette=${palette}`;
+  return `<!-- single:style v${systemVersion()} fonts=${fonts}${named} sha256=${digest(inner)} -->${inner}<!-- /single:style -->`;
 }
 
-export function refresh(html, fonts) {
+export function refresh(html, fonts, palette) {
   const m = html.match(BLOCK);
   if (!m) fail('la página no tiene el bloque <!-- single:style --> … <!-- /single:style -->');
-  const chosen = fonts ?? parseMarker(m[2]).fonts ?? 'embed';
-  return html.replace(BLOCK, `${m[1]}${styleBlock(chosen, m[1])}`);
+  const marker = parseMarker(m[2]);
+  const chosenFonts = fonts ?? marker.fonts ?? 'embed';
+  const chosenPalette = palette ?? marker.palette ?? BASE_PALETTE;
+  return html.replace(BLOCK, `${m[1]}${styleBlock(chosenFonts, m[1], chosenPalette)}`);
 }
 
 export function toArtifact(html) {
@@ -73,11 +88,11 @@ export function toArtifact(html) {
     .replace(/^\s*\n/, '');
 }
 
-export function create({ title, target = 'file', fonts }) {
+export function create({ title, target = 'file', fonts, palette }) {
   if (!TARGETS.includes(target)) fail(`destino «${target}»: usa ${TARGETS.join(' o ')}`);
   let html = readFileSync(TEMPLATE, 'utf8');
   if (title) html = html.replaceAll('{{title}}', title);
-  html = refresh(html, fonts ?? DEFAULT_FONTS[target]);
+  html = refresh(html, fonts ?? DEFAULT_FONTS[target], palette);
   return target === 'artifact' ? toArtifact(html) : html;
 }
 
@@ -88,6 +103,7 @@ function args(argv) {
     if (a === '--title') opts.title = argv[++i];
     else if (a === '--target') opts.target = argv[++i];
     else if (a === '--fonts') opts.fonts = argv[++i];
+    else if (a === '--palette') opts.palette = argv[++i];
     else opts._.push(a);
   }
   return opts;
@@ -100,7 +116,8 @@ function report(out, html) {
 function main() {
   const opts = args(process.argv.slice(2));
   const [cmd, file] = opts._;
-  const usage = 'uso: single-html new <ruta.html> --title "…" [--target file|artifact] [--fonts embed|google]\n     single-html build <ruta.html> [--fonts embed|google]';
+  const usage = 'uso: single-html new <ruta.html> --title "…" [--target file|artifact] [--fonts embed|google] [--palette <id>]\n     single-html build <ruta.html> [--fonts embed|google] [--palette <id>]\n     single-html palettes';
+  if (cmd === 'palettes') { console.log(palettes().join('\n')); return; }
   if (!cmd || !file) fail(usage);
   if (!/^[A-Za-z0-9._-]+$/.test(basename(file))) fail(`el nombre ${basename(file)} solo puede llevar letras, números, puntos, guiones y guiones bajos`);
   if (cmd === 'new') {
@@ -111,7 +128,7 @@ function main() {
     report(file, html);
   } else if (cmd === 'build') {
     if (!existsSync(file)) fail(`no existe ${file}`);
-    const html = refresh(readFileSync(file, 'utf8'), opts.fonts);
+    const html = refresh(readFileSync(file, 'utf8'), opts.fonts, opts.palette);
     writeFileSync(file, html);
     report(file, html);
   } else fail(usage);

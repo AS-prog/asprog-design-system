@@ -79,6 +79,28 @@ try {
   r = check(art);
   assert.equal(r.status, 0, `el artefacto pasa delphos-check:\n${r.stderr}`);
 
+  const brand = join(tmp, 'marca.html');
+  r = node(SINGLE, 'new', brand, '--title', 'Informe de riego', '--palette', 'merkle');
+  assert.equal(r.status, 0, r.stderr);
+  const branded = fill(readFileSync(brand, 'utf8'));
+  writeFileSync(brand, branded);
+  assert.match(branded, /fonts=embed palette=merkle sha256=/, 'la paleta queda en la marca del bloque');
+  assert.match(branded, /:root \{\n  color-scheme: light;\n  --ink: #000000;/, 'el claro de la paleta va en :root, sin data-palette');
+  assert.doesNotMatch(branded, /data-palette/, 'un solo fichero no necesita data-palette: la paleta va resuelta en el bloque');
+  r = check(brand);
+  assert.equal(r.status, 0, `la página con paleta pasa delphos-check:\n${r.stderr}`);
+  r = node(SINGLE, 'build', brand);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(readFileSync(brand, 'utf8'), branded, 'single-html build conserva la paleta');
+  r = node(SINGLE, 'build', brand, '--palette', 'delphos');
+  assert.equal(r.status, 0, r.stderr);
+  assert.doesNotMatch(readFileSync(brand, 'utf8'), /palette=/, '--palette delphos vuelve a la base');
+  r = node(SINGLE, 'new', join(tmp, 'nada.html'), '--palette', 'inexistente');
+  assert.notEqual(r.status, 0, 'una paleta que no existe falla');
+  assert.match(r.stderr, /usa delphos, merkle/, 'y dice cuáles hay');
+  r = node(SINGLE, 'palettes');
+  assert.deepEqual(r.stdout.trim().split('\n'), ['delphos', 'merkle'], 'single-html palettes lista las paletas');
+
   for (const f of readdirSync(EXAMPLES).filter((n) => n.endsWith('.html'))) {
     const copy = join(tmp, `example-${f}`);
     const before = readFileSync(join(EXAMPLES, f), 'utf8');

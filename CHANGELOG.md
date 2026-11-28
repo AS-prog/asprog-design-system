@@ -2,6 +2,16 @@
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y la versión, [SemVer](https://semver.org/lang/es/).
 
+## 0.22.0 · 2026-11-28
+
+### Añadido
+- La paleta de marca se elige en todas las vías, no solo en `site.py` y Astro.
+- `npm run build` escribe `system/standalone/<id>.css` por cada paleta de `color.palettes`: la hoja de un solo fichero con la paleta resuelta en `:root` (claro), bajo `prefers-color-scheme` y con `data-theme="dark"`. Viaja con el plugin en `skills/site/system/standalone/` y `npm test` comprueba que sigue al día.
+- `single-html new|build --palette <id>` mete esa hoja en el bloque `single:style` y lo anota en su marca (`palette=merkle`); `build` la conserva y `--palette delphos` vuelve a la base. `single-html palettes` lista las que hay. La página no lleva `data-palette`, así que vale también para un Artifact.
+- `site-md` acepta `palette` en `[project]` de `site.toml` y la pone como `data-palette` en `<html>` de la portada y de cada página. `check` y `build` fallan si la copia del sistema no trae esa paleta, y dicen cuáles hay.
+- Clase `doc-sample` en `css/document.css`: una caja con fondo, tinta y borde del tema y la paleta de sus propios `data-theme` y `data-palette`, para enseñar varios a la vez.
+- Página «Temas y paletas» en el ejemplo (`metodo/temas-y-paletas.html`): qué temas y paletas hay, cómo se elige cada uno en cada vía y una muestra de cada combinación.
+
 ## 0.21.0 · 2026-11-28
 
 ### Añadido

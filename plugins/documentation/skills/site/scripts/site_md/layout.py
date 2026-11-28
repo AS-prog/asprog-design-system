@@ -79,8 +79,9 @@ def nav(site: SiteMap, page: str) -> str:
 
 def _head(site: SiteMap, page: str, title: str, description: str) -> str:
     sys = rel(site.system, page)
+    palette = f' data-palette="{escape(site.palette, quote=True)}"' if site.palette else ""
     return f"""<!doctype html>
-<html lang="es" data-theme="auto">
+<html lang="es" data-theme="auto"{palette}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

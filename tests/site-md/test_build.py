@@ -173,6 +173,29 @@ def test_a_map_for_another_version_needs_its_own_copy(tmp_path):
         check(root)
 
 
+def test_palette_goes_on_every_page(tmp_path):
+    root = _site(tmp_path)
+    toml = root / "site.toml"
+    toml.write_text(toml.read_text().replace('name = "P"', 'name = "P"\npalette = "merkle"'))
+    build(root, root / "dist")
+    for page in ("index.html", "a/demo.html"):
+        assert '<html lang="es" data-theme="auto" data-palette="merkle">' in (root / "dist" / page).read_text()
+
+
+def test_without_palette_there_is_no_data_palette(tmp_path):
+    root = _site(tmp_path)
+    build(root, root / "dist")
+    assert "data-palette" not in (root / "dist" / "index.html").read_text()
+
+
+def test_an_unknown_palette_fails(tmp_path):
+    root = _site(tmp_path)
+    toml = root / "site.toml"
+    toml.write_text(toml.read_text().replace('name = "P"', 'name = "P"\npalette = "nada"'))
+    with pytest.raises(ContentError, match="paleta «nada».*merkle"):
+        check(root)
+
+
 # ---- extensions for the migration ----
 
 def test_cell_marks_map_to_state_classes():

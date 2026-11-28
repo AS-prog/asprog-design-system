@@ -18,6 +18,11 @@ title = "Las series en un gráfico"
 path = "metodo/series-en-un-grafico.html"
 type = "guía"
 
+[[section.page]]
+title = "Temas y paletas"
+path = "metodo/temas-y-paletas.html"
+type = "guía"
+
 [[section]]
 title = "Lectura de sensores"
 

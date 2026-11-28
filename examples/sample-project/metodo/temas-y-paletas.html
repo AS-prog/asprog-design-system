@@ -1,0 +1,208 @@
+<!doctype html>
+<!--
+  Documento de la biblioteca: la versión HTML de cualquier .md (análisis, guía, entrega…).
+  Va junto a su .md.
+  Se crea con: site.py new document <ruta.html> --title "…"
+  Lo que va entre {{…}} se rellena con el contenido del .md; delphos-check no
+  deja pasar la página mientras quede alguno. Guía: skill method, reference/document-types.md.
+-->
+<html lang="es" data-theme="auto">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Temas y paletas</title>
+    <meta name="description" content="Los temas y las paletas de marca que trae el sistema, cómo se elige cada uno en cada vía y cómo se ven." />
+    <meta name="theme-color" content="#F0EBDE" />
+    <link rel="stylesheet" href="../docs/design-system/v0.22/tokens.css" />
+    <link rel="stylesheet" href="../docs/design-system/v0.22/css/base.css" />
+    <link rel="stylesheet" href="../docs/design-system/v0.22/css/document.css" />
+    <!-- site:css --><link rel="stylesheet" href="../docs/design-system/v0.22/css/library.css" /><!-- /site:css -->
+    <script>
+      // Antes de pintar, para que no haya destello: el tema guardado manda sobre «auto».
+      try {
+        var t = localStorage.getItem('tema');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
+  </head>
+  <body class="lib">
+    <!-- site:nav -->
+    <nav class="lib-nav" aria-label="Sitio">
+    <details open>
+    <summary><a class="lib-home" href="../index.html">Riego · ejemplo</a><span class="lib-menu">Índice</span></summary>
+    <h2>Método</h2>
+    <ul>
+    <li><a href="ciclo-de-desarrollo.html">El ciclo de desarrollo</a></li>
+    <li><a href="series-en-un-grafico.html">Las series en un gráfico</a></li>
+    <li><a href="temas-y-paletas.html" aria-current="page">Temas y paletas</a></li>
+    </ul>
+    <h2>Lectura de sensores</h2>
+    <ul>
+    <li><a href="../tecnica/lector-sensores/lector-sensores.html">Cómo funciona</a></li>
+    <li><a href="../registro/sensores/2026-11-05-implementacion-lector-sensores/lector-sensores.html">RS 01 · Lector</a></li>
+    <li><a href="../registro/sensores/2026-11-10-implementacion-lectura-lotes/lectura-lotes.html">RS 02 · Lectura por lotes</a></li>
+    <li><a href="../registro/sensores/2026-11-03-diseno-lector-sensores/lector-sensores.html">Diseño del lector</a></li>
+    </ul>
+    <h2>Programación del riego</h2>
+    <ul>
+    <li><span title="Aún sin página">Cómo funciona</span></li>
+    </ul>
+    </details>
+    </nav>
+    <script>(function () { var m = matchMedia('(max-width: 56rem)'), d = document.querySelector('.lib-nav details'); d.open = !m.matches; m.addEventListener('change', function () { d.open = !m.matches; }); })();</script>
+    <script src="../docs/design-system/v0.22/js/library-fold.js"></script>
+    <!-- /site:nav -->
+    <div class="doc">
+      <header class="doc-bar">
+        <span class="doc-brand">riego-management / método</span>
+        <button class="doc-theme" type="button" aria-label="Cambiar tema">Tema</button>
+      </header>
+
+      <header class="doc-header">
+        <h1>Temas y paletas</h1>
+        <p class="lede">Los temas y las paletas de marca que trae el sistema, cómo se elige cada uno en cada vía y cómo se ven.</p>
+        <dl class="doc-meta">
+          <div><dt>Fuente</dt><dd><a href="metodo/temas-y-paletas.md">metodo/temas-y-paletas.md</a></dd></div>
+          <div><dt>Fecha</dt><dd><time datetime="2026-11-28">2026-11-28</time></dd></div>
+          <div><dt>Estado</dt><dd>vigente</dd></div>
+        </dl>
+      </header>
+
+
+      <article class="doc-prose">
+        <h2 id="los-que-hay">Los que hay</h2>
+        <p>El color de una página tiene dos ejes: el tema y la paleta. Los dos van como atributos en <code>&lt;html&gt;</code> y se combinan.</p>
+        <ul>
+          <li>Temas: <code>light</code> (el de partida), <code>dark</code>, <code>auto</code> (sigue al sistema) y <code>print</code> (solo al imprimir).</li>
+          <li>Paletas: <code>delphos</code> (la base, sin atributo) y <code>merkle</code>.</li>
+        </ul>
+
+        <h2 id="como-se-elige">Cómo se elige</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Vía</th><th>Tema</th><th>Paleta</th></tr></thead>
+          <tbody>
+            <tr><td>Sitio (<code>site.py</code>)</td><td><code>data-theme="auto"</code> y el botón Tema</td><td><code>palette = "merkle"</code> en <code>[project]</code> de <code>site.toml</code></td></tr>
+            <tr><td>Sitio en Markdown (<code>site-md</code>)</td><td><code>data-theme="auto"</code> y el botón Tema</td><td><code>palette = "merkle"</code> en <code>[project]</code> de <code>site.toml</code></td></tr>
+            <tr><td>Un solo fichero (<code>single-html</code>)</td><td>el oscuro por el sistema y el botón Tema</td><td><code>--palette merkle</code> en <code>new</code> o <code>build</code></td></tr>
+            <tr><td>Astro</td><td><code>ThemeToggle</code></td><td>la prop <code>palette</code> de los layouts o <code>palette</code> en el frontmatter</td></tr>
+            <tr><td>HTML a mano</td><td><code>data-theme</code> en <code>&lt;html&gt;</code></td><td><code>data-palette</code> en <code>&lt;html&gt;</code></td></tr>
+          </tbody>
+        </table></div>
+
+        <h2 id="muestras">Muestras</h2>
+        <p>Cada muestra fija su tema y su paleta con <code>data-theme</code> y <code>data-palette</code> en la propia caja (<code>doc-sample</code>): no cambian con el botón Tema.</p>
+        <div class="doc-compare">
+          <div class="doc-compare-col doc-sample" data-theme="light">
+            <p class="doc-compare-label">Delphos · claro</p>
+            <p>El lector guarda cada lectura con su <code>sensor_id</code> y la <a href="#como-se-elige">hora del controlador</a>.</p>
+            <div class="notice"><span class="notice-title">Nota</span><p>Una lectura sin hora no entra en el lote.</p></div>
+            <table>
+              <thead><tr><th>Sensor</th><th>Estado</th></tr></thead>
+              <tbody>
+                <tr><td>humedad-01</td><td class="g-ok">al día</td></tr>
+                <tr><td>humedad-02</td><td class="g-warn">con retraso</td></tr>
+                <tr><td>caudal-01</td><td class="g-stop">sin datos</td></tr>
+              </tbody>
+            </table>
+            <figure class="figwrap">
+              <svg role="img" viewBox="0 0 400 60"><title>Sensor, lector y lote</title><desc>Tres cajas en fila: el sensor y el lector existen; el lote es nuevo.</desc>
+                <rect class="d-box" x="1" y="15" width="90" height="30"/><text class="d-t" x="46" y="35" text-anchor="middle">sensor</text>
+                <line class="d-line" x1="91" y1="30" x2="155" y2="30"/>
+                <rect class="d-box" x="155" y="15" width="90" height="30"/><text class="d-t" x="200" y="35" text-anchor="middle">lector</text>
+                <line class="d-line" x1="245" y1="30" x2="309" y2="30"/>
+                <rect class="d-box d-new" x="309" y="15" width="90" height="30"/><text class="d-t d-new" x="354" y="35" text-anchor="middle">lote</text>
+              </svg>
+              <figcaption>El lote, en rojo de propuesta.</figcaption>
+            </figure>
+          </div>
+          <div class="doc-compare-col doc-sample" data-theme="dark">
+            <p class="doc-compare-label">Delphos · oscuro</p>
+            <p>El lector guarda cada lectura con su <code>sensor_id</code> y la <a href="#como-se-elige">hora del controlador</a>.</p>
+            <div class="notice"><span class="notice-title">Nota</span><p>Una lectura sin hora no entra en el lote.</p></div>
+            <table>
+              <thead><tr><th>Sensor</th><th>Estado</th></tr></thead>
+              <tbody>
+                <tr><td>humedad-01</td><td class="g-ok">al día</td></tr>
+                <tr><td>humedad-02</td><td class="g-warn">con retraso</td></tr>
+                <tr><td>caudal-01</td><td class="g-stop">sin datos</td></tr>
+              </tbody>
+            </table>
+            <figure class="figwrap">
+              <svg role="img" viewBox="0 0 400 60"><title>Sensor, lector y lote</title><desc>Tres cajas en fila: el sensor y el lector existen; el lote es nuevo.</desc>
+                <rect class="d-box" x="1" y="15" width="90" height="30"/><text class="d-t" x="46" y="35" text-anchor="middle">sensor</text>
+                <line class="d-line" x1="91" y1="30" x2="155" y2="30"/>
+                <rect class="d-box" x="155" y="15" width="90" height="30"/><text class="d-t" x="200" y="35" text-anchor="middle">lector</text>
+                <line class="d-line" x1="245" y1="30" x2="309" y2="30"/>
+                <rect class="d-box d-new" x="309" y="15" width="90" height="30"/><text class="d-t d-new" x="354" y="35" text-anchor="middle">lote</text>
+              </svg>
+              <figcaption>El lote, en rojo de propuesta.</figcaption>
+            </figure>
+          </div>
+        </div>
+        <div class="doc-compare">
+          <div class="doc-compare-col doc-sample" data-theme="light" data-palette="merkle">
+            <p class="doc-compare-label">Merkle · claro</p>
+            <p>El lector guarda cada lectura con su <code>sensor_id</code> y la <a href="#como-se-elige">hora del controlador</a>.</p>
+            <div class="notice"><span class="notice-title">Nota</span><p>Una lectura sin hora no entra en el lote.</p></div>
+            <table>
+              <thead><tr><th>Sensor</th><th>Estado</th></tr></thead>
+              <tbody>
+                <tr><td>humedad-01</td><td class="g-ok">al día</td></tr>
+                <tr><td>humedad-02</td><td class="g-warn">con retraso</td></tr>
+                <tr><td>caudal-01</td><td class="g-stop">sin datos</td></tr>
+              </tbody>
+            </table>
+            <figure class="figwrap">
+              <svg role="img" viewBox="0 0 400 60"><title>Sensor, lector y lote</title><desc>Tres cajas en fila: el sensor y el lector existen; el lote es nuevo.</desc>
+                <rect class="d-box" x="1" y="15" width="90" height="30"/><text class="d-t" x="46" y="35" text-anchor="middle">sensor</text>
+                <line class="d-line" x1="91" y1="30" x2="155" y2="30"/>
+                <rect class="d-box" x="155" y="15" width="90" height="30"/><text class="d-t" x="200" y="35" text-anchor="middle">lector</text>
+                <line class="d-line" x1="245" y1="30" x2="309" y2="30"/>
+                <rect class="d-box d-new" x="309" y="15" width="90" height="30"/><text class="d-t d-new" x="354" y="35" text-anchor="middle">lote</text>
+              </svg>
+              <figcaption>El lote, en rojo de propuesta.</figcaption>
+            </figure>
+          </div>
+          <div class="doc-compare-col doc-sample" data-theme="dark" data-palette="merkle">
+            <p class="doc-compare-label">Merkle · oscuro</p>
+            <p>El lector guarda cada lectura con su <code>sensor_id</code> y la <a href="#como-se-elige">hora del controlador</a>.</p>
+            <div class="notice"><span class="notice-title">Nota</span><p>Una lectura sin hora no entra en el lote.</p></div>
+            <table>
+              <thead><tr><th>Sensor</th><th>Estado</th></tr></thead>
+              <tbody>
+                <tr><td>humedad-01</td><td class="g-ok">al día</td></tr>
+                <tr><td>humedad-02</td><td class="g-warn">con retraso</td></tr>
+                <tr><td>caudal-01</td><td class="g-stop">sin datos</td></tr>
+              </tbody>
+            </table>
+            <figure class="figwrap">
+              <svg role="img" viewBox="0 0 400 60"><title>Sensor, lector y lote</title><desc>Tres cajas en fila: el sensor y el lector existen; el lote es nuevo.</desc>
+                <rect class="d-box" x="1" y="15" width="90" height="30"/><text class="d-t" x="46" y="35" text-anchor="middle">sensor</text>
+                <line class="d-line" x1="91" y1="30" x2="155" y2="30"/>
+                <rect class="d-box" x="155" y="15" width="90" height="30"/><text class="d-t" x="200" y="35" text-anchor="middle">lector</text>
+                <line class="d-line" x1="245" y1="30" x2="309" y2="30"/>
+                <rect class="d-box d-new" x="309" y="15" width="90" height="30"/><text class="d-t d-new" x="354" y="35" text-anchor="middle">lote</text>
+              </svg>
+              <figcaption>El lote, en rojo de propuesta.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </article>
+
+      <footer class="doc-footer">
+        <span>Fuente: metodo/temas-y-paletas.md</span>
+        <span>asprog-design-system</span>
+      </footer>
+    </div>
+
+    <script>
+      document.querySelector('.doc-theme').addEventListener('click', function () {
+        var r = document.documentElement, t = r.getAttribute('data-theme');
+        var isDark = t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        var next = isDark ? 'light' : 'dark';
+        r.setAttribute('data-theme', next);
+        try { localStorage.setItem('tema', next); } catch (e) {}
+      });
+    </script>
+  </body>
+</html>
