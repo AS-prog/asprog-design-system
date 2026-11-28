@@ -41,7 +41,7 @@ npm install github:AS-prog/asprog-design-system#v0.10.0 astro
 
 y usa sus componentes (`import { SiteLayout } from 'asprog-design-system/astro'`); la guía está en `system/astro/README.md`.
 
-Para documentar un proyecto con Claude Code:
+Para documentar un proyecto con Claude Code se instala **una vez por máquina**, no en cada proyecto:
 
 ```
 /plugin marketplace add AS-prog/asprog-design-system
@@ -49,7 +49,9 @@ Para documentar un proyecto con Claude Code:
 /plugin install diagrams@asprog
 ```
 
-En claude.ai: Customize > Plugins > Add marketplace con `AS-prog/asprog-design-system`. Para fijarlo en un proyecto, copia `plugins/documentation/examples/project-settings.json` a su `.claude/settings.json`.
+O con APM, a nivel de usuario: `apm install -g AS-prog/asprog-design-system/plugins/documentation` deja las skills en `~/.claude/skills/` y guarda la descarga en su caché compartida. Para subir de versión se repite el mismo comando. Un proyecto no declara este plugin en su `apm.yml`: así APM no copia las skills, con su copia del sistema, en cada repo.
+
+En claude.ai: Customize > Plugins > Add marketplace con `AS-prog/asprog-design-system`. Para que un proyecto lo active solo (por ejemplo en una sesión en la nube), copia `plugins/documentation/examples/project-settings.json` a su `.claude/settings.json`: solo declara el plugin, no trae archivos.
 
 Después, en el repo de gestión del proyecto, la skill `site` lo prepara: `site.toml` y `home.md` en `docs/site/`, y la portada. Las páginas enlazan el sistema en jsDelivr, fijado al tag de la versión: el proyecto no guarda copia.
 

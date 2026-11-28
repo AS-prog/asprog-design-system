@@ -13,6 +13,7 @@ El sistema se referencia en vez de copiarse en cada proyecto (#45).
 - `site-md`: sin `system`, las páginas enlazan el sistema en jsDelivr y `dist/` no lleva copia. `system = "design-system/vX.Y"` mantiene la copia para verlo sin red. Una URL sin tag falla.
 - `single`: el destino `file` pide las fuentes al tag del sistema en jsDelivr (`--fonts cdn`, nuevo y por defecto) y la página pasa de unos 770 KB a unos 30 KB. `--fonts embed` las mete dentro para el correo o lo que se lea sin red. `artifact` sigue con Google Fonts.
 - El ejemplo (`examples/sample-project/`) guarda solo la copia de la versión actual (de 10 MB a 0,7 MB), para poder abrirse desde la nube, que no llega a jsDelivr.
+- README y `plugins/documentation/README.md`: el plugin se instala una vez por máquina, con `/plugin install` o con `apm install -g` (skills en `~/.claude/skills/`), y un proyecto no lo declara en su `apm.yml`. La skill `site` conserva su copia del sistema, una por máquina y versión.
 
 ### Añadido
 - `npm test` prueba el sitio del ejemplo sin `system` (todo enlaza el tag, nada se copia), `site-md` sin `system` y con una URL sin tag, y `single` con `cdn` y con `embed`.
