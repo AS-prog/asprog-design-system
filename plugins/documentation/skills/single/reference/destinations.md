@@ -19,7 +19,7 @@ Qué cambia según dónde acaba la página. El esqueleto, las clases y los diagr
 
 ## Fichero, issue o correo
 
-- Por defecto (`cdn`) las fuentes salen del tag del sistema en jsDelivr, el mismo que la versión del bloque, y la página pesa unos 25 KB. Sin red, los estilos siguen dentro y solo cae a las fuentes de respaldo.
+- Por defecto (`cdn`) las fuentes salen del tag del sistema en jsDelivr, el mismo que la versión del bloque, y la página pesa unos 30 KB. Sin red, los estilos siguen dentro y solo cae a las fuentes de respaldo.
 - Para el correo o lo que tenga que verse igual sin red, `--fonts embed` mete las fuentes como data URI (unos 700 KB en total). Así la página no pide nada a nadie, ni en `file://` ni en un visor de correo que bloquea lo remoto.
 - `--fonts google` también pesa unos 25 KB, pero depende de Google.
 - Un enlace a otra página del repo no lleva a nada fuera de él. Si hace falta, se enlaza por su URL de GitHub.

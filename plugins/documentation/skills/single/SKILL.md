@@ -14,7 +14,7 @@ Si la página va a vivir en el sitio del proyecto, no es esta skill: es `documen
 
 ## Pasos
 
-1. **Elige el destino** con [reference/destinations.md](reference/destinations.md): `file` (fichero suelto, adjunto o artefacto de una issue) o `artifact` (Artifact de claude.ai). El destino decide las fuentes: `file` las pide al tag del sistema en jsDelivr (`cdn`, la página pesa unos 25 KB) y, sin red, cae a las de respaldo; `--fonts embed` las mete como data URI para un adjunto de correo o lo que se lea sin red; `artifact` las pide a Google Fonts, que es lo único que deja cargar su CSP.
+1. **Elige el destino** con [reference/destinations.md](reference/destinations.md): `file` (fichero suelto, adjunto o artefacto de una issue) o `artifact` (Artifact de claude.ai). El destino decide las fuentes: `file` las pide al tag del sistema en jsDelivr (`cdn`, la página pesa unos 30 KB) y, sin red, cae a las de respaldo; `--fonts embed` las mete como data URI para un adjunto de correo o lo que se lea sin red; `artifact` las pide a Google Fonts, que es lo único que deja cargar su CSP.
 2. **Crea la página desde la plantilla**, no a mano:
    `node <skills>/single/scripts/single-html new <ruta.html> --title "…" --target file|artifact [--fonts cdn|embed|google]`.
    Trae el bloque de estilo, el conmutador de tema y el esqueleto de `document`.
