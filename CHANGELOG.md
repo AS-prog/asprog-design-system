@@ -2,7 +2,7 @@
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y la versión, [SemVer](https://semver.org/lang/es/).
 
-## 0.27.0 · 2026-11-29
+## 0.28.0 · 2026-11-29
 
 ### Añadido
 - La paleta de marca se elige en todas las vías, no solo en `site.py` y Astro.
@@ -11,6 +11,14 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y l
 - `site-md` acepta `palette` en `[project]` de `site.toml` y la pone como `data-palette` en `<html>` de la portada y de cada página. `check` y `build` fallan si la copia del sistema no trae esa paleta, y dicen cuáles hay.
 - Clase `doc-sample` en `css/document.css`: una caja con fondo, tinta y borde del tema y la paleta de sus propios `data-theme` y `data-palette`, para enseñar varios a la vez.
 - Página «Temas y paletas» en el ejemplo (`metodo/temas-y-paletas.html`): qué temas y paletas hay, cómo se elige cada uno en cada vía y una muestra de cada combinación.
+
+## 0.27.0 · 2026-11-29
+
+### Quitado
+- La skill `grill` sale del plugin `documentation`, con su servidor, su página y sus pruebas: pasan a [AS-prog/compass](https://github.com/AS-prog/compass), la interfaz local para grill y planificación, que toma de aquí `standalone.css`, `view.css` y las fuentes fijadas al tag v0.26.0. El ADR 0008 queda sustituido por el 0001 de compass.
+
+### Se queda
+- `doc-path`, `doc-round`, `doc-q` y `doc-state` en `document.css`, el puente `--pele-*` en `view.css` y el ejemplo de la ronda.
 
 ## 0.26.0 · 2026-11-29
 

@@ -164,8 +164,6 @@ a.tag:hover { color: var(--ink); border-color: var(--ink); }
 .doc-compare-label { font-family: var(--f-mono); font-size: var(--t-2); margin: 0 0 var(--s-3); padding-bottom: var(--s-2); border-bottom: var(--line-faint); }
 /* Lo nuevo de la propuesta en el texto: una frase de la entradilla, una etiqueta o una fila de tabla. */
 .doc-new, tr.doc-new td, tr.doc-new code { color: var(--proposal); }
-.doc-sample { background: var(--ground); color: var(--ink); border: var(--line-faint); padding: var(--s-5); }
-.doc-sample > :first-child { margin-top: 0; }
 @media (min-width: 62.5rem) {
   .doc-compare { grid-template-columns: 1fr 1fr; width: min(var(--compare-width), 100vw - 2 * var(--grid-margin)); position: relative; left: 50%; transform: translateX(-50%); }
   .lib .doc-compare { width: min(var(--compare-width), 100vw - var(--nav-width) - var(--s-9) - var(--grid-margin)); left: 0; transform: none; }
