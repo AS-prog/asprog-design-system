@@ -2,14 +2,14 @@
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y la versión, [SemVer](https://semver.org/lang/es/).
 
-## 0.22.0 · 2026-11-28
+## 0.27.0 · 2026-11-29
 
 El sistema se referencia en vez de copiarse en cada proyecto (#45).
 
 ### Cambiado
 - `site.py`: sin `system` en `site.toml`, las páginas enlazan el sistema en jsDelivr fijado al tag de la versión del plugin (`https://cdn.jsdelivr.net/gh/AS-prog/asprog-design-system@vX.Y.Z/system`). Antes copiaba el sistema a `docs/design-system/vX.Y/`. Un proyecto que quiera verlo sin red pone `system = "docs/design-system"` y ejecuta `site.py vendor`.
-- `site.py vendor` deja una sola versión: copia la del plugin y borra las anteriores (`v0.7/` … `v0.21/`). Sin `system` como carpeta, no copia nada y dice cómo pedir la copia.
-- `site.py build` lleva las hojas de cada página del mapa a la versión de `site.toml` también con copia, no solo con jsDelivr. Las páginas fechadas del ejemplo pasan de `v0.7`, `v0.13` y `v0.20` a la actual.
+- `site.py vendor` deja una sola versión: copia la del plugin y borra las anteriores (`v0.7/` … `v0.23/`). Sin `system` como carpeta, no copia nada y dice cómo pedir la copia.
+- `site.py build` lleva las hojas de cada página del mapa a la versión de `site.toml` también con copia, no solo con jsDelivr. Las páginas fechadas del ejemplo pasan todas a la actual.
 - `site-md`: sin `system`, las páginas enlazan el sistema en jsDelivr y `dist/` no lleva copia. `system = "design-system/vX.Y"` mantiene la copia para verlo sin red. Una URL sin tag falla.
 - `single`: el destino `file` pide las fuentes al tag del sistema en jsDelivr (`--fonts cdn`, nuevo y por defecto) y la página pasa de unos 770 KB a unos 30 KB. `--fonts embed` las mete dentro para el correo o lo que se lea sin red. `artifact` sigue con Google Fonts.
 - El ejemplo (`examples/sample-project/`) guarda solo la copia de la versión actual (de 10 MB a 0,7 MB), para poder abrirse desde la nube, que no llega a jsDelivr.
@@ -17,6 +17,38 @@ El sistema se referencia en vez de copiarse en cada proyecto (#45).
 
 ### Añadido
 - `npm test` prueba el sitio del ejemplo sin `system` (todo enlaza el tag, nada se copia), `site-md` sin `system` y con una URL sin tag, y `single` con `cdn` y con `embed`.
+## 0.26.0 · 2026-11-29
+
+### Añadido
+- Skill `grill` en el plugin `documentation` (#52, paso 4): el ciclo de un grill en la página local (arranque, ronda, `wait` en segundo plano, frontera y cierre) con las cuatro líneas rojas del ADR 0008.
+- `camino.mjs export` e `import`: el camino va a `docs/grill/AAAA-MM-DD-<slug>.md` con el formato del ADR 0005 y vuelve de él sin pérdida. `close` exporta al cerrar. `npm test` prueba la ida y la vuelta con textos que imitan las marcas del formato.
+- Una ronda puede llevar título.
+
+### Cambiado
+- Los textos de la ronda y de las respuestas se guardan sin espacios en los extremos y con saltos `LF`; `snapshot` solo admite `{mermaid}`.
+
+## 0.25.0 · 2026-11-29
+
+### Añadido
+- `doc-path`, `doc-round` y `doc-q` en `document.css` (#52, paso 3): el camino, la ronda y la pregunta de un grill, con `doc-state` para el estado de una decisión (`data-state`: `open`, `done`, `note`, `left`). La página del camino las usa y solo conserva su disposición en `page.css`.
+- El puente `--pele-*` en `view.css`: cualquier Mermaid dibujado con Pele toma los tokens de Delphos, y las clases `done`, `open`, `next` y `new` pintan el estado de un nodo.
+- `examples/sample-project/metodo/ronda-de-grill.html`: una ronda contestada como documento del sitio.
+
+### Cambiado
+- ADR 0008, decisión 14: el diagrama de una pregunta se pide por `POST /api/diagram/request`.
+
+## 0.24.0 · 2026-11-29
+
+### Añadido
+- La página del camino (#52, paso 2): React 19 y `useChat` de AI SDK, compilados con Vite en `grill/assets/` con versiones fijadas. Cabecera con cifras, árbol de decisiones, preguntas con recomendación, casilla y aclaración, caja de dirección y «Enviar ronda», que añade todas las respuestas a la vez. Los diagramas los dibuja Pele. Va sin red: fuentes de Delphos dentro de la página y política de contenido cerrada.
+- «Pedir diagrama» en cada pregunta: despierta a la sesión sin enviar la ronda, y `camino.mjs diagram <slug> <Qn>` lo dibuja en esa misma pregunta sin perder lo escrito. Se adelanta del paso 6.
+- `npm run build` compila la página cuando cambian sus fuentes y reúne las licencias de lo que lleva dentro; `npm test` comprueba que está al día y que su hoja solo usa tokens.
+
+## 0.23.0 · 2026-11-29
+
+### Añadido
+- `scripts/camino.mjs` en la carpeta de la skill `grill` (#52, paso 1): el servidor local del camino, en un solo fichero de Node sin dependencias. `start`, `round`, `status`, `wait` y `close`. Escucha en `127.0.0.1`, en un puerto libre y con token, y escribe a mano el UI message stream v1 de AI SDK (ADR 0008). `wait` sale al llegar las respuestas y despierta a la sesión. El estado vive en `.grill/<slug>.json`, que git no sube, y el servidor se apaga al cerrar el grill o tras dos horas sin actividad. No llama a ningún modelo ni lee credenciales. La página y `SKILL.md` llegan en los pasos 2 y 4.
+- `npm test` prueba el protocolo (`scripts/test-camino.mjs`).
 
 ## 0.21.0 · 2026-11-28
 

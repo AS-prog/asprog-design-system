@@ -21,6 +21,11 @@ title = "Las series en un gráfico"
 path = "metodo/series-en-un-grafico.html"
 type = "guía"
 
+[[section.page]]
+title = "Una ronda de grill"
+path = "metodo/ronda-de-grill.html"
+type = "guía"
+
 [[section]]
 title = "Lectura de sensores"
 

@@ -1,0 +1,117 @@
+<!doctype html>
+<!--
+  Documento de la biblioteca: la versión HTML de cualquier .md (análisis, guía, entrega…).
+  Va junto a su .md.
+  Se crea con: site.py new document <ruta.html> --title "…"
+  Lo que va entre {{…}} se rellena con el contenido del .md; delphos-check no
+  deja pasar la página mientras quede alguno. Guía: skill method, reference/document-types.md.
+-->
+<html lang="es" data-theme="auto">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Una ronda de grill</title>
+    <meta name="description" content="Una ronda contestada, tal como queda en el camino y en el documento que se exporta." />
+    <meta name="theme-color" content="#F0EBDE" />
+    <link rel="stylesheet" href="../docs/design-system/v0.27/tokens.css" />
+    <link rel="stylesheet" href="../docs/design-system/v0.27/css/base.css" />
+    <link rel="stylesheet" href="../docs/design-system/v0.27/css/document.css" />
+    <!-- site:css --><link rel="stylesheet" href="../docs/design-system/v0.27/css/library.css" /><!-- /site:css -->
+    <script>
+      // Antes de pintar, para que no haya destello: el tema guardado manda sobre «auto».
+      try {
+        var t = localStorage.getItem('tema');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
+  </head>
+  <body class="lib">
+    <!-- site:nav -->
+    <nav class="lib-nav" aria-label="Sitio">
+    <details open>
+    <summary><a class="lib-home" href="../index.html">Riego · ejemplo</a><span class="lib-menu">Índice</span></summary>
+    <h2>Método</h2>
+    <ul>
+    <li><a href="ciclo-de-desarrollo.html">El ciclo de desarrollo</a></li>
+    <li><a href="series-en-un-grafico.html">Las series en un gráfico</a></li>
+    <li><a href="ronda-de-grill.html" aria-current="page">Una ronda de grill</a></li>
+    </ul>
+    <h2>Lectura de sensores</h2>
+    <ul>
+    <li><a href="../tecnica/lector-sensores/lector-sensores.html">Cómo funciona</a></li>
+    <li><a href="../registro/sensores/2026-11-05-implementacion-lector-sensores/lector-sensores.html">RS 01 · Lector</a></li>
+    <li><a href="../registro/sensores/2026-11-10-implementacion-lectura-lotes/lectura-lotes.html">RS 02 · Lectura por lotes</a></li>
+    <li><a href="../registro/sensores/2026-11-03-diseno-lector-sensores/lector-sensores.html">Diseño del lector</a></li>
+    </ul>
+    <h2>Programación del riego</h2>
+    <ul>
+    <li><span title="Aún sin página">Cómo funciona</span></li>
+    </ul>
+    </details>
+    </nav>
+    <script>(function () { var m = matchMedia('(max-width: 56rem)'), d = document.querySelector('.lib-nav details'); d.open = !m.matches; m.addEventListener('change', function () { d.open = !m.matches; }); })();</script>
+    <script src="../docs/design-system/v0.27/js/library-fold.js"></script>
+    <!-- /site:nav -->
+    <div class="doc">
+      <header class="doc-bar">
+        <span class="doc-brand">riego-management / método</span>
+        <button class="doc-theme" type="button" aria-label="Cambiar tema">Tema</button>
+      </header>
+
+      <header class="doc-header">
+        <h1>Una ronda de grill</h1>
+        <p class="lede">Una ronda contestada, tal como queda en el camino y en el documento que se exporta.</p>
+        <dl class="doc-meta">
+          <div><dt>Fuente</dt><dd><a href="ronda-de-grill.md">ronda-de-grill.md</a></dd></div>
+          <div><dt>Fecha</dt><dd><time datetime="2026-11-29">2026-11-29</time></dd></div>
+          <div><dt>Estado</dt><dd>vigente</dd></div>
+        </dl>
+      </header>
+
+
+      <article class="doc-prose">
+        <h2 id="la-ronda">La ronda</h2>
+        <p>El desarrollador marca, aclara y envía la ronda entera. La aclaración manda sobre la casilla.</p>
+        <div class="doc-path">
+          <section class="doc-round">
+          <header><span data-slot="label">Ronda 1</span></header>
+          <section class="doc-q" data-state="done">
+            <header><span data-slot="id">Q1</span><span data-slot="chip">Aceptada</span></header>
+            <h3>¿La zona norte se riega por lotes?</h3>
+            <div data-slot="recommendation"><span data-slot="label">Recomendación</span><p>Sí: ocho sensores por lote, cada diez minutos.</p></div>
+            <label data-slot="accept"><input type="checkbox" disabled checked>Acepto la recomendación</label>
+          </section>
+          <section class="doc-q" data-state="note">
+            <header><span data-slot="id">Q2</span><span data-slot="chip">Con aclaración</span></header>
+            <h3>¿Un sensor que no responde se reintenta?</h3>
+            <div data-slot="recommendation"><span data-slot="label">Recomendación</span><p>Sí, una vez, a los 150 ms.</p></div>
+            <label data-slot="accept"><input type="checkbox" disabled>Acepto la recomendación</label>
+            <div data-slot="field"><span data-slot="label">Aclaración</span><p>Solo de noche: de día basta con marcar el fallo.</p></div>
+          </section>
+          <section class="doc-q" data-state="left">
+            <header><span data-slot="id">Q3</span><span data-slot="chip">Sin aceptar</span></header>
+            <h3>¿El aviso llega por correo?</h3>
+            <div data-slot="recommendation"><span data-slot="label">Recomendación</span><p>Sí, al responsable de la parcela.</p></div>
+            <label data-slot="accept"><input type="checkbox" disabled>Acepto la recomendación</label>
+          </section>
+          </section>
+        </div>
+      </article>
+
+      <footer class="doc-footer">
+        <span>Fuente: ronda-de-grill.md</span>
+        <span>asprog-design-system</span>
+      </footer>
+    </div>
+
+    <script>
+      document.querySelector('.doc-theme').addEventListener('click', function () {
+        var r = document.documentElement, t = r.getAttribute('data-theme');
+        var isDark = t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        var next = isDark ? 'light' : 'dark';
+        r.setAttribute('data-theme', next);
+        try { localStorage.setItem('tema', next); } catch (e) {}
+      });
+    </script>
+  </body>
+</html>
