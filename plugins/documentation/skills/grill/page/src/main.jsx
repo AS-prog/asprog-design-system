@@ -146,7 +146,7 @@ function Camino({ initial }) {
         <Rail rounds={rounds} />
         <main className="doc-path">
           {rounds.map((round, index) => (round.parts
-            ? <section key={index} className="doc-round"><header><span data-slot="label">Ronda {round.parts.find((p) => p.input)?.input.round}</span></header>{round.parts.map((part, n) => <Part key={part.toolCallId ?? n} part={part} draft={drafts[part.toolCallId]} disabled={busy} drawing={drawing.includes(part.toolCallId)} onChange={change} onDiagram={askDiagram} />)}</section>
+            ? <section key={index} className="doc-round"><header><span data-slot="label">Ronda {round.parts.find((p) => p.input)?.input.round}</span>{round.parts.filter((p) => p.type === 'data-round').map((p) => <h2 key={p.id}>{p.data.title}</h2>)}</header>{round.parts.map((part, n) => <Part key={part.toolCallId ?? n} part={part} draft={drafts[part.toolCallId]} disabled={busy} drawing={drawing.includes(part.toolCallId)} onChange={change} onDiagram={askDiagram} />)}</section>
             : <blockquote key={index}>{round.direction}</blockquote>))}
           {pending.length > 0 && !closed && (
             <form onSubmit={(e) => { e.preventDefault(); send(); }}>
