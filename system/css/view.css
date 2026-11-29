@@ -212,3 +212,20 @@
   .doc-bar-actions, .view-tooltip { display: none; }
   .view-entry { break-inside: avoid; }
 }
+
+.pele {
+  --pele-bg: transparent; --pele-fg: var(--ink); --pele-muted: var(--muted); --pele-line: var(--ink);
+  --pele-surface: var(--ground); --pele-surface-alt: var(--note-bg); --pele-border: var(--ink);
+  --pele-accent: var(--ink); --pele-critical: var(--proposal); --pele-error: var(--proposal);
+  --pele-font: var(--f-body); --pele-font-mono: var(--f-mono); --pele-radius: var(--r-1);
+  --pele-series-1: var(--series-1); --pele-series-2: var(--series-2); --pele-series-3: var(--series-3);
+  --pele-series-4: var(--series-4); --pele-series-5: var(--series-5); --pele-series-6: var(--series-6);
+}
+.pele-node.done rect { fill: var(--solution-bg); stroke: var(--solution); }
+.pele-node.done .pele-label { fill: var(--solution); }
+.pele-node.open rect { stroke: var(--pending-a); }
+.pele-node.open .pele-label { fill: var(--pending-a); }
+.pele-node.next rect { stroke: var(--muted); stroke-dasharray: 4 4; }
+.pele-node.next .pele-label { fill: var(--muted); }
+.pele-node.new rect { stroke: var(--proposal); stroke-width: 2; }
+.pele-node.new .pele-label { fill: var(--proposal); }

@@ -2,6 +2,16 @@
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y la versión, [SemVer](https://semver.org/lang/es/).
 
+## 0.25.0 · 2026-11-29
+
+### Añadido
+- `doc-path`, `doc-round` y `doc-q` en `document.css` (#52, paso 3): el camino, la ronda y la pregunta de un grill, con `doc-state` para el estado de una decisión (`data-state`: `open`, `done`, `note`, `left`). La página del camino las usa y solo conserva su disposición en `page.css`.
+- El puente `--pele-*` en `view.css`: cualquier Mermaid dibujado con Pele toma los tokens de Delphos, y las clases `done`, `open`, `next` y `new` pintan el estado de un nodo.
+- `examples/sample-project/metodo/ronda-de-grill.html`: una ronda contestada como documento del sitio.
+
+### Cambiado
+- ADR 0008, decisión 14: el diagrama de una pregunta se pide por `POST /api/diagram/request`.
+
 ## 0.24.0 · 2026-11-29
 
 ### Añadido
