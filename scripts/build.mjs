@@ -5,7 +5,6 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadTokens, buildCss, buildStandaloneTokens } from './tokens-lib.mjs';
 import { buildDesignMd, designTargets } from './design-md.mjs';
-import { buildPage } from './build-page.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SYSTEM = join(ROOT, 'system');
@@ -36,7 +35,6 @@ export function standaloneCss(tokens = loadTokens()) {
 }
 
 function main() {
-  buildPage();
   const tokens = loadTokens();
   writeFileSync(join(SYSTEM, 'tokens.css'), buildCss(tokens));
   writeFileSync(join(SYSTEM, 'standalone.css'), standaloneCss(tokens));

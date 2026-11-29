@@ -1,11 +1,15 @@
 ---
-status: accepted
-implemented_in: pendiente
+status: superseded
+superseded_by: https://github.com/AS-prog/compass/blob/main/docs/adr/0001-el-camino-se-sirve-en-local.md
+implemented_in: https://github.com/AS-prog/compass
 ---
 
 # El camino se sirve en local, sobre AI SDK UI y UI SDK, y despierta a la sesión al enviar
 
 El camino en un artefacto no despierta a la sesión al enviar una ronda: falló cuatro veces seguidas en el grill de #48, y hoy hay que escribir «sigue» en el hilo (ver [0001](0001-grill-desde-un-artefacto-que-se-republica.md)). Cuando la sesión corre en una máquina con terminal, el camino se sirve desde un servidor local mínimo. La página nace de [AI SDK UI](https://ai-sdk.dev/docs/ai-sdk-ui/overview) (`useChat` y su protocolo) y de [UI SDK](https://ui-sdk.dev/) (componentes sin estilo y puente para agentes). El modelo es la propia sesión de Claude Code: el servidor no llama a ninguno.
+
+> [!note] Sustituido
+> La app sale a su propio repo, [AS-prog/compass](https://github.com/AS-prog/compass), la interfaz para grill y planificación. Allí este ADR es el 0001 y sigue vivo; aquí queda como historia. El servidor `camino.mjs` pasa a `compass.mjs` y la skill `grill` deja el plugin `documentation`.
 
 ```mermaid
 sequenceDiagram
