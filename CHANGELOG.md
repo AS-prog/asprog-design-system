@@ -2,13 +2,13 @@
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y la versión, [SemVer](https://semver.org/lang/es/).
 
-## 0.27.0 · 2026-11-29
+## 0.28.0 · 2026-11-29
 
 El sistema se referencia en vez de copiarse en cada proyecto (#45).
 
 ### Cambiado
 - `site.py`: sin `system` en `site.toml`, las páginas enlazan el sistema en jsDelivr fijado al tag de la versión del plugin (`https://cdn.jsdelivr.net/gh/AS-prog/asprog-design-system@vX.Y.Z/system`). Antes copiaba el sistema a `docs/design-system/vX.Y/`. Un proyecto que quiera verlo sin red pone `system = "docs/design-system"` y ejecuta `site.py vendor`.
-- `site.py vendor` deja una sola versión: copia la del plugin y borra las anteriores (`v0.7/` … `v0.23/`). Sin `system` como carpeta, no copia nada y dice cómo pedir la copia.
+- `site.py vendor` deja una sola versión: copia la del plugin y borra las anteriores (`v0.7/` … `v0.27/`). Sin `system` como carpeta, no copia nada y dice cómo pedir la copia.
 - `site.py build` lleva las hojas de cada página del mapa a la versión de `site.toml` también con copia, no solo con jsDelivr. Las páginas fechadas del ejemplo pasan todas a la actual.
 - `site-md`: sin `system`, las páginas enlazan el sistema en jsDelivr y `dist/` no lleva copia. `system = "design-system/vX.Y"` mantiene la copia para verlo sin red. Una URL sin tag falla.
 - `single`: el destino `file` pide las fuentes al tag del sistema en jsDelivr (`--fonts cdn`, nuevo y por defecto) y la página pasa de unos 770 KB a unos 30 KB. `--fonts embed` las mete dentro para el correo o lo que se lea sin red. `artifact` sigue con Google Fonts.
@@ -17,6 +17,15 @@ El sistema se referencia en vez de copiarse en cada proyecto (#45).
 
 ### Añadido
 - `npm test` prueba el sitio del ejemplo sin `system` (todo enlaza el tag, nada se copia), `site-md` sin `system` y con una URL sin tag, y `single` con `cdn` y con `embed`.
+
+## 0.27.0 · 2026-11-29
+
+### Quitado
+- La skill `grill` sale del plugin `documentation`, con su servidor, su página y sus pruebas: pasan a [AS-prog/compass](https://github.com/AS-prog/compass), la interfaz local para grill y planificación, que toma de aquí `standalone.css`, `view.css` y las fuentes fijadas al tag v0.26.0. El ADR 0008 queda sustituido por el 0001 de compass.
+
+### Se queda
+- `doc-path`, `doc-round`, `doc-q` y `doc-state` en `document.css`, el puente `--pele-*` en `view.css` y el ejemplo de la ronda.
+
 ## 0.26.0 · 2026-11-29
 
 ### Añadido

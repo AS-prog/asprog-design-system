@@ -7,7 +7,6 @@ import { fileURLToPath } from 'node:url';
 import { classes, SHIPPED, standaloneCss, version } from './build.mjs';
 import { loadTokens } from './tokens-lib.mjs';
 import { buildDesignMd, designTargets } from './design-md.mjs';
-import { pageIsCurrent } from './build-page.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PLUGIN = join(ROOT, 'plugins', 'documentation');
@@ -25,8 +24,7 @@ function files(dir, pred = () => true) {
 }
 
 run('node', ['scripts/check-tokens.mjs'], { stdio: ['inherit', 'ignore', 'inherit'] });
-run('node', ['scripts/check-css.mjs', ...files(join(ROOT, 'system', 'css')).map((f) => relative(ROOT, f)), 'plugins/documentation/skills/grill/page/src/page.css']);
-if (!pageIsCurrent()) errors.push('la página del camino no coincide con sus fuentes: ejecuta npm run build');
+run('node', ['scripts/check-css.mjs', ...files(join(ROOT, 'system', 'css')).map((f) => relative(ROOT, f))]);
 
 for (const item of SHIPPED) {
   const src = join(ROOT, 'system', item);
@@ -84,9 +82,6 @@ catch { errors.push('las pruebas del aviso del tag fallan: node scripts/test-rel
 
 try { run('node', ['scripts/test-single.mjs'], { stdio: ['inherit', 'ignore', 'inherit'] }); }
 catch { errors.push('las pruebas de un solo fichero fallan: node scripts/test-single.mjs'); }
-
-try { run('node', ['--test', 'scripts/test-camino.mjs'], { stdio: ['inherit', 'ignore', 'inherit'] }); }
-catch { errors.push('las pruebas del camino fallan: node --test scripts/test-camino.mjs'); }
 
 {
   const CDN = `https://cdn.jsdelivr.net/gh/AS-prog/asprog-design-system@v${version()}/system`;
