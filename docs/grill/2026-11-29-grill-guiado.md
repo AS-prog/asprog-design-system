@@ -1,7 +1,7 @@
 ---
 grill: grill-guiado
 date: 2026-11-29
-status: abierto
+status: cerrado
 refs: "#48"
 ---
 
@@ -360,7 +360,5 @@ flowchart TD
 
 ➡️ Recomendación: Sí. A es el camino principal desde ya. En la PR 1 se prueba C; si funciona, sustituye al aviso. B y D se descartan.
 
-- [ ] Acepto la recomendación
+- [x] Acepto la recomendación
 - [ ] Amplía este diagrama
-
-_Ronda abierta: falta la respuesta._
