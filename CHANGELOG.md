@@ -2,6 +2,14 @@
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y la versión, [SemVer](https://semver.org/lang/es/).
 
+## 0.27.0 · 2026-11-29
+
+### Quitado
+- La skill `grill` sale del plugin `documentation`, con su servidor, su página y sus pruebas: pasan a [AS-prog/compass](https://github.com/AS-prog/compass), la interfaz local para grill y planificación, que toma de aquí `standalone.css`, `view.css` y las fuentes fijadas al tag v0.26.0. El ADR 0008 queda sustituido por el 0001 de compass.
+
+### Se queda
+- `doc-path`, `doc-round`, `doc-q` y `doc-state` en `document.css`, el puente `--pele-*` en `view.css` y el ejemplo de la ronda.
+
 ## 0.26.0 · 2026-11-29
 
 ### Añadido
