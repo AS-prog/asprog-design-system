@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const SKILL = fileURLToPath(new URL('../plugins/documentation/skills/grill/', import.meta.url));
 const PAGE = join(SKILL, 'page');
 const ASSETS = join(SKILL, 'assets');
-const SOURCES = ['package.json', 'package-lock.json', 'vite.config.mjs', 'src/main.jsx', 'src/page.css'];
+const SOURCES = ['package.json', 'package-lock.json', 'vite.config.mjs', 'src/main.jsx', 'src/page.css', 'src/demo-transport.js', 'src/canvas-physics.js'];
 const OUTPUTS = ['page.js', 'page.css', 'LICENSES.txt'];
 
 const digest = (dir, files) => files.reduce((hash, f) => hash.update(readFileSync(join(dir, f))), createHash('sha256')).digest('hex');
