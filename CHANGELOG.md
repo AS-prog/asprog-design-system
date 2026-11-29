@@ -2,7 +2,7 @@
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y la versión, [SemVer](https://semver.org/lang/es/).
 
-## 0.22.0 · 2026-11-28
+## 0.27.0 · 2026-11-29
 
 ### Añadido
 - La paleta de marca se elige en todas las vías, no solo en `site.py` y Astro.
@@ -11,6 +11,39 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y l
 - `site-md` acepta `palette` en `[project]` de `site.toml` y la pone como `data-palette` en `<html>` de la portada y de cada página. `check` y `build` fallan si la copia del sistema no trae esa paleta, y dicen cuáles hay.
 - Clase `doc-sample` en `css/document.css`: una caja con fondo, tinta y borde del tema y la paleta de sus propios `data-theme` y `data-palette`, para enseñar varios a la vez.
 - Página «Temas y paletas» en el ejemplo (`metodo/temas-y-paletas.html`): qué temas y paletas hay, cómo se elige cada uno en cada vía y una muestra de cada combinación.
+
+## 0.26.0 · 2026-11-29
+
+### Añadido
+- Skill `grill` en el plugin `documentation` (#52, paso 4): el ciclo de un grill en la página local (arranque, ronda, `wait` en segundo plano, frontera y cierre) con las cuatro líneas rojas del ADR 0008.
+- `camino.mjs export` e `import`: el camino va a `docs/grill/AAAA-MM-DD-<slug>.md` con el formato del ADR 0005 y vuelve de él sin pérdida. `close` exporta al cerrar. `npm test` prueba la ida y la vuelta con textos que imitan las marcas del formato.
+- Una ronda puede llevar título.
+
+### Cambiado
+- Los textos de la ronda y de las respuestas se guardan sin espacios en los extremos y con saltos `LF`; `snapshot` solo admite `{mermaid}`.
+
+## 0.25.0 · 2026-11-29
+
+### Añadido
+- `doc-path`, `doc-round` y `doc-q` en `document.css` (#52, paso 3): el camino, la ronda y la pregunta de un grill, con `doc-state` para el estado de una decisión (`data-state`: `open`, `done`, `note`, `left`). La página del camino las usa y solo conserva su disposición en `page.css`.
+- El puente `--pele-*` en `view.css`: cualquier Mermaid dibujado con Pele toma los tokens de Delphos, y las clases `done`, `open`, `next` y `new` pintan el estado de un nodo.
+- `examples/sample-project/metodo/ronda-de-grill.html`: una ronda contestada como documento del sitio.
+
+### Cambiado
+- ADR 0008, decisión 14: el diagrama de una pregunta se pide por `POST /api/diagram/request`.
+
+## 0.24.0 · 2026-11-29
+
+### Añadido
+- La página del camino (#52, paso 2): React 19 y `useChat` de AI SDK, compilados con Vite en `grill/assets/` con versiones fijadas. Cabecera con cifras, árbol de decisiones, preguntas con recomendación, casilla y aclaración, caja de dirección y «Enviar ronda», que añade todas las respuestas a la vez. Los diagramas los dibuja Pele. Va sin red: fuentes de Delphos dentro de la página y política de contenido cerrada.
+- «Pedir diagrama» en cada pregunta: despierta a la sesión sin enviar la ronda, y `camino.mjs diagram <slug> <Qn>` lo dibuja en esa misma pregunta sin perder lo escrito. Se adelanta del paso 6.
+- `npm run build` compila la página cuando cambian sus fuentes y reúne las licencias de lo que lleva dentro; `npm test` comprueba que está al día y que su hoja solo usa tokens.
+
+## 0.23.0 · 2026-11-29
+
+### Añadido
+- `scripts/camino.mjs` en la carpeta de la skill `grill` (#52, paso 1): el servidor local del camino, en un solo fichero de Node sin dependencias. `start`, `round`, `status`, `wait` y `close`. Escucha en `127.0.0.1`, en un puerto libre y con token, y escribe a mano el UI message stream v1 de AI SDK (ADR 0008). `wait` sale al llegar las respuestas y despierta a la sesión. El estado vive en `.grill/<slug>.json`, que git no sube, y el servidor se apaga al cerrar el grill o tras dos horas sin actividad. No llama a ningún modelo ni lee credenciales. La página y `SKILL.md` llegan en los pasos 2 y 4.
+- `npm test` prueba el protocolo (`scripts/test-camino.mjs`).
 
 ## 0.21.0 · 2026-11-28
 

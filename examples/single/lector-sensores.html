@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Lector de sensores</title>
     <meta name="description" content="Lee la humedad de cada parcela cada diez minutos y guarda las lecturas válidas." />
-    <!-- single:style v0.22.0 fonts=google sha256=00c7981ae5f3967923f605ad4fb833289d125cba9a0cf126ed63cc271cbdcebc -->
+    <!-- single:style v0.27.0 fonts=google sha256=ee5bfb52a3dc731b991659452a5765f8bc1584c0d311bc7e71f0585f982d30fa -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400..600&family=Newsreader:ital,wght@0,300..400;1,300..400&display=swap" />
     <style>
-/* Delphos v0.22.0 · un solo fichero · generado por npm run build. No se edita a mano. */
+/* Delphos v0.27.0 · un solo fichero · generado por npm run build. No se edita a mano. */
 
 :root {
   color-scheme: light;
@@ -512,6 +512,29 @@ a.tag:hover { color: var(--ink); border-color: var(--ink); }
   .doc-meta { flex-direction: column; gap: var(--s-2); }
   .doc-prose table { font-size: var(--t-2); }
 }
+
+.doc-path { min-width: 0; display: grid; gap: var(--s-7); align-content: start; }
+.doc-path [data-slot="label"] { font-family: var(--f-mono); font-size: var(--t-1); text-transform: uppercase; letter-spacing: var(--ls-mono); color: var(--muted); }
+.doc-q[data-state="done"] [data-slot="chip"], .doc-state[data-state="done"] { color: var(--solution); }
+.doc-q[data-state="open"] [data-slot="chip"], .doc-state[data-state="open"] { color: var(--pending-a); }
+.doc-q[data-state="note"] [data-slot="chip"], .doc-state[data-state="note"] { color: var(--pending-b); }
+.doc-q[data-state="left"] [data-slot="chip"], .doc-state[data-state="left"] { color: var(--muted); }
+.doc-round { display: grid; gap: var(--s-5); min-width: 0; }
+.doc-round > header { padding-bottom: var(--s-3); border-bottom: var(--line-major); }
+.doc-q { display: grid; gap: var(--s-4); min-width: 0; padding-top: var(--s-5); border-top: var(--line-minor); scroll-margin-top: var(--s-5); }
+.doc-q > header { display: flex; justify-content: space-between; gap: var(--s-3); align-items: center; }
+.doc-q > button { justify-self: start; }
+.doc-path [data-slot="id"] { font-family: var(--f-mono); font-size: var(--t-2); font-weight: 500; }
+.doc-path [data-slot="chip"] { font-family: var(--f-mono); font-size: var(--t-1); text-transform: uppercase; letter-spacing: var(--ls-mono); padding: 0 var(--s-2); border: 1px solid currentColor; }
+.doc-path [data-slot="recommendation"] { display: grid; gap: var(--s-1); padding: var(--s-3) var(--s-4); background: var(--note-bg); color: var(--note-ink); border-left: var(--line-major); }
+.doc-path [data-slot="accept"] { display: flex; align-items: center; gap: var(--s-3); font-weight: 500; cursor: pointer; }
+.doc-path [data-slot="accept"] input { appearance: none; flex: none; width: var(--s-5); height: var(--s-5); margin: 0; border: var(--line-major); cursor: pointer; }
+.doc-path [data-slot="accept"] input:checked { background: var(--ink); box-shadow: inset 0 0 0 var(--s-1) var(--ground); }
+.doc-path [data-slot="field"] { display: grid; gap: var(--s-1); }
+.doc-path [data-slot="drawing"] { padding: var(--s-4); border: 1px dashed var(--pending-a); color: var(--pending-a); max-width: none; }
+.doc-path textarea { box-sizing: border-box; width: 100%; padding: var(--s-2) var(--s-3); font: inherit; color: var(--ink); background: transparent; border: var(--line-faint); border-bottom: var(--line-minor); border-radius: var(--r-1); resize: vertical; }
+.doc-path [data-slot="diagram"] { padding: var(--s-5); border: var(--line-faint); overflow-x: auto; }
+.doc-path [data-slot="diagram"] svg { width: auto; }
 
 @media print {
   .doc { width: 100%; padding-bottom: 0; }

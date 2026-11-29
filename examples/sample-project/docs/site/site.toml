@@ -19,6 +19,11 @@ path = "metodo/series-en-un-grafico.html"
 type = "guía"
 
 [[section.page]]
+title = "Una ronda de grill"
+path = "metodo/ronda-de-grill.html"
+type = "guía"
+
+[[section.page]]
 title = "Temas y paletas"
 path = "metodo/temas-y-paletas.html"
 type = "guía"

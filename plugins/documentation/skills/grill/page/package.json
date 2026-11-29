@@ -1,0 +1,8 @@
+{
+  "name": "camino-page",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "vite build", "watch": "vite build --watch" },
+  "dependencies": { "@ai-sdk/react": "4.0.189", "ai": "7.0.184", "pele": "1.13.0", "react": "19.3.1", "react-dom": "19.3.1" },
+  "devDependencies": { "vite": "8.4.0" }
+}
