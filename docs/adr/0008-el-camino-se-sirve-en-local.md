@@ -40,6 +40,7 @@ sequenceDiagram
 13. **Prototipo.** La rama `feat/grill-me-ui` se cierra sin fusionar cuando esta app funcione; de ella quedan el token y el `wait`.
 14. **Rehacer una pregunta.** Junto a la aclaración, dos botones: «Reformula la pregunta» y «Rehaz el diagrama». Envían en el acto un mensaje de usuario con `metadata: {question, intent}`, sin esperar al resto de la ronda. Despiertan a la sesión, que devuelve por el mismo stream una `tool-askQuestion` nueva con el mismo `id` de pregunta; la página enseña la última y conserva lo ya contestado.
 15. **Términos de uso.** El diseño cumple los de Anthropic, Google y OpenAI con cuatro líneas rojas: el servidor no llama a modelos ni lee credenciales; ninguna ronda sale sin que el desarrollador envíe; el servidor no se ofrece a otras personas; y un agente no invoca a otro. Revisión completa en [docs/research/2026-11-29-terminos-camino-local.md](../research/2026-11-29-terminos-camino-local.md).
+16. **La app es también el visor del Markdown.** En el repo no vive HTML: la fuente es solo Markdown (`docs/grill/`, `docs/adr/`, `GLOSSARY.md` y el libro). `camino.mjs open <carpeta>` arranca en modo lectura y la página convierte cada `.md` en vista Delphos en el navegador: texto, casillas y callouts, y los bloques `mermaid` en SVG con Pele. Un grill cerrado se reconstruye desde su `.md`, así que el formato del ADR 0005 va y vuelve sin pérdida; `.grill/<slug>.json` es solo la caché de un grill abierto. Cada arranque da el mismo resultado: el conversor de Markdown y Pele van fijados dentro del bundle, sin red y sin datos que cambien de una vez a otra (fechas, orden o identificadores al azar).
 
 ## Comprobado
 
@@ -47,6 +48,7 @@ Un pico en `/mnt/project-files/camino-local/spike/` (70 líneas de servidor, una
 
 ## Consecuencias
 
+- El HTML que hoy está en git (`docs/index.html`, `docs/adr/figs/*.svg` de #49 y `docs/registro/…/plantilla-pr.html`) sale del repo en una PR aparte; lo sustituye el visor. La skill `site` y el libro de #50 se replantean sobre él.
 - El aviso «escribe *sigue* en el hilo» solo queda en la variante de artefacto.
 - La skill pasa a tener un paso de compilación: `npm run build` genera el bundle de la página.
 - UI SDK está en beta (`0.1.0-beta.17`) y su README la somete al Public Beta Agreement de Vercel, que limita el uso a personal o interno. Por eso no viaja en el plugin hasta la 1.0 (decisión 2).
