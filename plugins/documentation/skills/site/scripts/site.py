@@ -8,21 +8,22 @@ Uso, desde la raíz del proyecto (o con --root):
 
 Todo sale de docs/site/site.toml (plantilla en templates/site/site.toml):
 
-- vendor copia las hojas, los tokens, los scripts y las fuentes que trae el plugin a
-  <system>/v<X.Y>/ dentro del proyecto. Las páginas las enlazan con rutas
-  relativas, así que funcionan sin red y abriéndolas con doble clic.
-  Si system es una URL (el sistema desde jsDelivr, fijado a un tag:
-  https://cdn.jsdelivr.net/gh/AS-prog/asprog-design-system@vX.Y.Z/system),
-  vendor no copia nada y las páginas enlazan esa URL tal cual.
+- Por defecto las páginas enlazan el sistema en jsDelivr, fijado al tag de la
+  versión del plugin (https://cdn.jsdelivr.net/gh/AS-prog/asprog-design-system@vX.Y.Z/system),
+  y el proyecto no guarda ninguna copia. Sin red, salen sin estilos.
+- vendor solo copia si system es una carpeta (system = "docs/design-system"):
+  deja las hojas, los tokens, los scripts y las fuentes del plugin en
+  <system>/v<X.Y>/ y borra las versiones anteriores. Las páginas la enlazan con
+  rutas relativas, así que funcionan sin red y abriéndolas con doble clic.
 - new crea una página desde la plantilla de su tipo (implementation,
   technical, design, document) con las rutas al sistema ya calculadas para
   su profundidad. Lo que queda entre {{…}} lo rellena quien escribe;
   delphos-check no deja pasar una página con marcadores.
 - build escribe la portada (index.html) desde home.md y el mapa, y pone la
   barra lateral en cada página del mapa, entre <!-- site:nav --> y
-  <!-- /site:nav -->. Fuera de esas marcas solo toca el atributo
-  data-palette de <html> (la paleta de marca de site.toml), así que una página
-  fechada no cambia de contenido. Con --check no escribe: sale con 1 si algo
+  <!-- /site:nav -->. Fuera de esas marcas solo toca las hojas del sistema
+  (las lleva a la versión de site.toml) y el atributo data-palette de <html>
+  (la paleta de marca), así que una página fechada no cambia de contenido. Con --check no escribe: sale con 1 si algo
   cambiaría.
 """
 
@@ -39,9 +40,9 @@ import tomllib
 import unicodedata
 from pathlib import Path
 
-# Carpeta de la skill site: lleva system/ y templates/ (sirve igual como plugin y con APM).
 SKILL = Path(__file__).resolve().parents[1]
 CONFIG = "docs/site/site.toml"
+CDN_SYSTEM = "https://cdn.jsdelivr.net/gh/AS-prog/asprog-design-system@v{version}/system"
 KINDS = ("implementation", "technical", "design", "document")
 
 NAV_OPEN, NAV_CLOSE = "<!-- site:nav -->", "<!-- /site:nav -->"
@@ -111,9 +112,6 @@ HOME = """<!doctype html>
 """
 
 
-# --- configuración ----------------------------------------------------------
-
-
 def system_version() -> str:
     return (SKILL / "system" / "VERSION").read_text(encoding="utf-8").strip()
 
@@ -126,7 +124,7 @@ def load(root: Path) -> dict:
     project = config.setdefault("project", {})
     project.setdefault("index", "index.html")
     project.setdefault("home", "docs/site/home.md")
-    project.setdefault("system", "docs/design-system")
+    project.setdefault("system", CDN_SYSTEM.format(version=system_version()))
     project.setdefault("brand", project.get("name", root.name))
     project.setdefault("name", project["brand"])
     config.setdefault("section", [])
@@ -164,21 +162,17 @@ def slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "seccion"
 
 
-# --- vendor ------------------------------------------------------------------
-
-
 def vendor(root: Path, config: dict) -> list[Path]:
     if is_url(system_dir(config)):
-        print(f"system es una URL ({system_dir(config)}): no hay nada que copiar", file=sys.stderr)
+        print(f"system es una URL ({system_dir(config)}): no hay nada que copiar. "
+              f"Para verlo sin red, pon system = \"docs/design-system\" en {CONFIG}", file=sys.stderr)
         return []
     target = root / system_dir(config)
-    if target.exists():
-        shutil.rmtree(target)
+    for old in target.parent.glob("v*.*"):
+        if old.is_dir() and re.fullmatch(r"v\d+\.\d+", old.name):
+            shutil.rmtree(old)
     shutil.copytree(SKILL / "system", target)
     return [target]
-
-
-# --- new ---------------------------------------------------------------------
 
 
 def new(root: Path, config: dict, kind: str, page: str, title: str | None) -> list[Path]:
@@ -195,9 +189,6 @@ def new(root: Path, config: dict, kind: str, page: str, title: str | None) -> li
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(text, encoding="utf-8", newline="\n")
     return [target]
-
-
-# --- build -------------------------------------------------------------------
 
 
 def nav(config: dict, page: str) -> str:
@@ -221,11 +212,9 @@ def nav(config: dict, page: str) -> str:
                 out.append(f'<li><span title="Aún sin página">{title}</span></li>')
         out.append("</ul>")
     out += ["</details>", "</nav>",
-            # En pantallas estrechas (--nav-break) la barra se pliega; en anchas, siempre abierta.
             "<script>(function () { var m = matchMedia('(max-width: 56rem)'), "
             "d = document.querySelector('.lib-nav details'); d.open = !m.matches; "
             "m.addEventListener('change', function () { d.open = !m.matches; }); })();</script>",
-            # Los niveles con páginas dentro (una solución, las secciones de la página) se pliegan.
             f'<script src="{rel(system_dir(config) + "/js/library-fold.js", page)}"></script>',
             NAV_CLOSE]
     return "\n    ".join(out)
@@ -243,7 +232,6 @@ def sections(config: dict) -> str:
         out.append(f"<li><h3>{html.escape(section['title'])}</h3><ul>")
         for p in section.get("page", []):
             title, kind = html.escape(p["title"]), html.escape(p.get("type", ""))
-            # Las rutas del mapa van desde la raíz del repo; en la portada, relativas a ella.
             href = rel(p["path"], index) if "path" in p else p.get("url")
             label = f'<a href="{html.escape(href, quote=True)}">{title}</a>' if href else f'<span class="lib-pending">{title}</span>'
             out.append(f'<li>{label}<span class="lib-type">{kind if href else "pendiente"}</span></li>')
@@ -262,7 +250,6 @@ def home(root: Path, config: dict) -> tuple[str, str]:
 
     project = config["project"]
     text = (root / project["home"]).read_text(encoding="utf-8")
-    # El título es el h1 y la entrada, el primer párrafo después de él.
     title, rest = re.match(r"# (.+?)\n+(.*)", text, re.S).groups()
     lede, rest = (re.match(r"(.+?)\n\n(.*)", rest, re.S) or re.match(r"(.+)()", rest, re.S)).groups()
     index = project["index"]
@@ -307,7 +294,6 @@ def replace_block(text: str, start: str, end: str, block: str, anchor: str, befo
     return text[:at] + block + "\n    " + text[at:] if before else text[:at] + "\n    " + block + text[at:]
 
 
-# Una hoja del sistema enlazada desde una copia (…/vX.Y/) o desde jsDelivr (…@vX.Y.Z/system/).
 SYSTEM_SHEET = re.compile(
     r'(<link rel="stylesheet" href=")'
     r'((?:[^"]*/v\d+\.\d+|https://cdn\.jsdelivr\.net/gh/AS-prog/asprog-design-system@[^/"]+/system))'
@@ -317,11 +303,8 @@ SYSTEM_SHEET = re.compile(
 
 def page(root: Path, config: dict, path: str) -> tuple[str, str]:
     text = (root / path).read_text(encoding="utf-8")
-    # Con el sistema en jsDelivr, las hojas de cada página siguen al tag de site.toml:
-    # cambiar de versión es cambiar la URL y volver a ejecutar build.
-    if is_url(system_dir(config)):
-        text = SYSTEM_SHEET.sub(lambda m: f"{m[1]}{system_dir(config)}/{m[3]}{m[4]}", text)
-    # La capa de biblioteca va detrás de la última hoja del sistema (document.css o view.css).
+    system = rel(system_dir(config), path)
+    text = SYSTEM_SHEET.sub(lambda m: f"{m[1]}{system}/{m[3]}{m[4]}", text)
     text = replace_block(text, CSS_OPEN, CSS_CLOSE, css(config, path),
                          r'<link rel="stylesheet" href="[^"]*css/(?:document|view)\.css" />', before=False)
     text = replace_block(text, NAV_OPEN, NAV_CLOSE, nav(config, path), r'<div class="(?:doc|view)">', before=True)
@@ -358,7 +341,7 @@ def main(argv: list[str] | None = None) -> None:
     common.add_argument("--root", default=".", help="raíz del proyecto (por defecto, la carpeta actual)")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("vendor", parents=[common], help="copia el sistema al proyecto")
+    sub.add_parser("vendor", parents=[common], help="copia el sistema al proyecto, para verlo sin red")
     p_new = sub.add_parser("new", parents=[common], help="crea una página desde una plantilla")
     p_new.add_argument("kind", choices=KINDS)
     p_new.add_argument("path", help="ruta de la página, relativa a la raíz")

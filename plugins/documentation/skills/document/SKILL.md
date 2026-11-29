@@ -16,8 +16,8 @@ La regla visual está en [guide.md](guide.md): qué hojas cargar, el esqueleto, 
 
 ## Pasos
 
-1. **Sitio y copia del sistema.** Si el proyecto no tiene `docs/site/site.toml`, créalo con la skill `site`. Si no tiene `docs/design-system/vX.Y/` (o la carpeta que diga `site.toml`), ejecuta `site.py vendor`. Una página nunca enlaza el plugin ni una URL externa.
-2. **Crea la página desde su plantilla**, no a mano: `site.py new <implementation|technical|design|document> <ruta.html> --title "…"`. La plantilla ya trae las rutas relativas al sistema, el conmutador de tema y las secciones del tipo.
+1. **Sitio.** Si el proyecto no tiene `docs/site/site.toml`, créalo con la skill `site`. Las páginas enlazan el sistema en jsDelivr, fijado al tag del plugin; solo si `site.toml` pone `system` como carpeta (para verlo sin red), ejecuta `site.py vendor`. Una página nunca enlaza el plugin ni otra URL externa.
+2. **Crea la página desde su plantilla**, no a mano: `site.py new <implementation|technical|design|document> <ruta.html> --title "…"`. La plantilla ya trae los enlaces al sistema, el conmutador de tema y las secciones del tipo.
 3. **Rellena** todo lo que va entre `{{…}}` con el contenido del `.md`, que es la fuente. Las secciones que no aplican se quitan; no se dejan vacías. El índice (`nav.doc-toc`) solo va con cuatro `h2` o más.
 4. **Diagramas** con la skill `diagram` del plugin `diagrams`: SVG en línea con clases `.d-*`, cada uno con su pie.
 5. **Comprueba**: `node <skills>/check/scripts/delphos-check <ruta.html>` (el hook lo pasa solo al escribir). No entregues una página que no pase.
