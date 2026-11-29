@@ -2,6 +2,16 @@
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y la versión, [SemVer](https://semver.org/lang/es/).
 
+## 0.26.0 · 2026-11-29
+
+### Añadido
+- Skill `grill` en el plugin `documentation` (#52, paso 4): el ciclo de un grill en la página local (arranque, ronda, `wait` en segundo plano, frontera y cierre) con las cuatro líneas rojas del ADR 0008.
+- `camino.mjs export` e `import`: el camino va a `docs/grill/AAAA-MM-DD-<slug>.md` con el formato del ADR 0005 y vuelve de él sin pérdida. `close` exporta al cerrar. `npm test` prueba la ida y la vuelta con textos que imitan las marcas del formato.
+- Una ronda puede llevar título.
+
+### Cambiado
+- Los textos de la ronda y de las respuestas se guardan sin espacios en los extremos y con saltos `LF`; `snapshot` solo admite `{mermaid}`.
+
 ## 0.25.0 · 2026-11-29
 
 ### Añadido

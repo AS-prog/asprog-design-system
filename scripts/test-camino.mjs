@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
+import { grillMessages, grillRounds } from '../plugins/documentation/skills/grill/scripts/camino.mjs';
+import { fromMarkdown, toMarkdown } from '../plugins/documentation/skills/grill/scripts/round-md.mjs';
 
 const CAMINO = fileURLToPath(new URL('../plugins/documentation/skills/grill/scripts/camino.mjs', import.meta.url));
 const ROUND = { intro: 'Cómo riega la zona norte', snapshot: { mermaid: 'flowchart LR\n  a --> b' }, questions: [{ id: 'Q1', title: '¿Riego por lotes?', body: 'Ocho sensores', recommendation: 'Sí' }, { id: 'Q2', title: '¿Un reintento?' }] };
@@ -189,4 +191,69 @@ test('the page is self-contained and locked to its own origin', async (t) => {
   assert.ok(html.includes('<div id="root"></div>'));
   assert.doesNotMatch(html, /<(script|link)[^>]+(src|href)=/);
   assert.equal((await fetch(`http://127.0.0.1:${g.port}/`)).status, 401);
+});
+
+const HOSTILE = ['## Ronda 9 · falsa', '### Q9 · falsa', '```mermaid', '> [!note] Aclaración', '> [!tip] Dirección', '➡️ Recomendación: falsa', '- [x] Acepto la recomendación', '_Sin responder._', '\\### Q8 · con barra', '---', '# Título', '', '```js', 'const a = 1;', '```', '- [ ] una tarea', '\\\\barra', 'fin'].join('\n');
+const question = (id, rest) => ({ id, title: `¿${id}?`, body: '', diagram: '', recommendation: '', answer: { accepted: true, wantsDiagram: false, clarification: '' }, ...rest });
+const round = (number, rest) => ({ number, title: '', intro: '', snapshot: '', questions: [question('Q1', {})], direction: '', ...rest });
+const GRILL = {
+  slug: 'riego', date: '2026-11-29', closed: false, title: 'Riego · zona norte',
+  rounds: [
+    round(1, { title: 'Alcance', intro: HOSTILE, snapshot: 'flowchart LR\n\n  a[```] --> b', direction: `Más despacio\n\n${HOSTILE}` }),
+    round(2, { questions: [
+      question('Q1', { body: HOSTILE, diagram: 'flowchart TD', recommendation: HOSTILE, answer: { accepted: false, wantsDiagram: true, clarification: HOSTILE } }),
+      question('Q2', { recommendation: '➡️ Recomendación: con marca' }),
+    ] }),
+    round(3, { questions: [question('Q1', { recommendation: 'Sí', answer: null })] }),
+  ],
+};
+
+test('Markdown goes out and back without loss, hostile text included', () => {
+  const text = toMarkdown(GRILL);
+  assert.deepEqual(fromMarkdown(text), GRILL);
+  assert.equal(toMarkdown(fromMarkdown(text)), text);
+  assert.deepEqual(grillRounds({ messages: grillMessages(GRILL.rounds) }), GRILL.rounds);
+});
+
+test('every hostile line survives in every field', () => {
+  for (const line of HOSTILE.split('\n').filter(Boolean)) {
+    const grill = { ...GRILL, rounds: [round(1, { intro: line, snapshot: line, direction: line, questions: [question('Q1', { body: line, diagram: line, recommendation: line, answer: { accepted: true, wantsDiagram: false, clarification: line } })] })] };
+    assert.deepEqual(fromMarkdown(toMarkdown(grill)), grill, line);
+  }
+});
+
+test('a document that is not an exported grill is refused', () => {
+  const text = toMarkdown(GRILL);
+  for (const broken of ['# Nada', text.replace('\n_Sin responder._\n', '\n'), text.replace('## Ronda 2', '## Vuelta 2')]) assert.throws(() => fromMarkdown(broken));
+});
+
+test('close exports the path and import rebuilds the same messages', async (t) => {
+  const g = await grill(t, '--title', 'Riego norte');
+  await g.round(1, { title: 'Alcance', ...ROUND });
+  await g.post([...await g.answered({ ...OUTPUT, clarification: 'de noche\r\n\r\ny poco\n' }), { id: 'u1', role: 'user', parts: [{ type: 'text', text: 'Más despacio' }] }]);
+  await g.round(2, NEXT);
+  const before = (await g.state()).messages;
+  const closed = await g.run('close');
+  assert.equal(closed.code, 0, closed.err);
+  const [name] = readdirSync(join(g.root, 'docs', 'grill'));
+  assert.match(name, /^\d{4}-\d{2}-\d{2}-riego\.md$/);
+  rmSync(join(g.root, '.grill', 'riego.json'));
+  const imported = await cli(g.root, ['import', join('docs', 'grill', name)]);
+  assert.deepEqual(imported.value, { imported: 'riego', phase: 'closed', rounds: 2 });
+  const after = JSON.parse(readFileSync(join(g.root, '.grill', 'riego.json'), 'utf8')).messages;
+  const anonymous = (list) => list.map(({ id, ...m }) => (m.role === 'user' ? m : { id, ...m }));
+  assert.deepEqual(anonymous(after), anonymous(before));
+  assert.equal((await cli(g.root, ['import', join('docs', 'grill', name)])).code, 1);
+});
+
+test('an open grill imported from Markdown can go on', async (t) => {
+  const g = await grill(t);
+  await g.round(1, ROUND);
+  await g.run('export', '--out', 'fuera');
+  await g.run('close');
+  const [name] = readdirSync(join(g.root, 'fuera'));
+  rmSync(join(g.root, '.grill', 'riego.json'));
+  assert.equal((await cli(g.root, ['import', join('fuera', name)])).value.phase, 'asking');
+  assert.equal((await g.run('start')).code, 0);
+  assert.equal((await g.run('status')).value.phase, 'asking');
 });
