@@ -2,6 +2,13 @@
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y la versión, [SemVer](https://semver.org/lang/es/).
 
+## 0.24.0 · 2026-11-29
+
+### Añadido
+- La página del camino (#52, paso 2): React 19 y `useChat` de AI SDK, compilados con Vite en `grill/assets/` con versiones fijadas. Cabecera con cifras, árbol de decisiones, preguntas con recomendación, casilla y aclaración, caja de dirección y «Enviar ronda», que añade todas las respuestas a la vez. Los diagramas los dibuja Pele. Va sin red: fuentes de Delphos dentro de la página y política de contenido cerrada.
+- «Pedir diagrama» en cada pregunta: despierta a la sesión sin enviar la ronda, y `camino.mjs diagram <slug> <Qn>` lo dibuja en esa misma pregunta sin perder lo escrito. Se adelanta del paso 6.
+- `npm run build` compila la página cuando cambian sus fuentes y reúne las licencias de lo que lleva dentro; `npm test` comprueba que está al día y que su hoja solo usa tokens.
+
 ## 0.23.0 · 2026-11-29
 
 ### Añadido
