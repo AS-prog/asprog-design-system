@@ -84,6 +84,7 @@ class SiteMap:
     system: str
     home: str
     sections: List[Section]
+    palette: Optional[str] = None
 
     @classmethod
     def from_config(cls, config: dict) -> "SiteMap":
@@ -95,7 +96,7 @@ class SiteMap:
             sections.append(Section(s["title"], entries, bool(s.get("fold"))))
         name = project.get("name", "Site")
         return cls(name, project.get("brand", name), project.get("system", "design-system"),
-                   project.get("home", "home.md"), sections)
+                   project.get("home", "home.md"), sections, project.get("palette") or None)
 
     def entries(self) -> List[Entry]:
         return [item for s in self.sections for e in s.entries for item in e.walk()]

@@ -16,7 +16,7 @@ Si la página va a vivir en el sitio del proyecto, no es esta skill: es `documen
 
 1. **Elige el destino** con [reference/destinations.md](reference/destinations.md): `file` (fichero suelto, adjunto o artefacto de una issue) o `artifact` (Artifact de claude.ai). El destino decide las fuentes: `file` las mete como data URI y se ve sin red; `artifact` las pide a Google Fonts, que es lo único que deja cargar su CSP.
 2. **Crea la página desde la plantilla**, no a mano:
-   `node <skills>/single/scripts/single-html new <ruta.html> --title "…" --target file|artifact [--fonts embed|google]`.
+   `node <skills>/single/scripts/single-html new <ruta.html> --title "…" --target file|artifact [--fonts embed|google] [--palette <id>]`.
    Trae el bloque de estilo, el conmutador de tema y el esqueleto de `document`.
 3. **Rellena** lo que va entre `{{…}}` desde el `.md`, con la regla visual de [`document/guide.md`](../document/guide.md) §2 a §5: el mismo esqueleto, la misma conversión del Markdown y lo mismo que no se hace. Lo que no aplica se quita.
 4. **Diagramas** con la skill `diagram` del plugin `diagrams`: SVG en línea con clases `.d-*`. Nunca un color en un atributo, tampoco `fill="var(--x)"`: muchos navegadores no resuelven `var()` ahí y el diagrama sale en negro o vacío.
@@ -30,7 +30,7 @@ Si la página va a vivir en el sitio del proyecto, no es esta skill: es `documen
 - Lo escribe `single-html` y lleva en el comentario la versión del sistema, las fuentes y un `sha256` de su contenido. `delphos-check` lo recalcula: si alguien toca el bloque a mano, falla.
 - Para pasar a la versión nueva del sistema, o cambiar de fuentes: `single-html build <ruta.html> [--fonts embed|google]`. Solo cambia el bloque.
 - Los temas siguen al sistema: el claro en `:root`, el oscuro con `prefers-color-scheme` salvo que se fuerce el claro, y el oscuro forzado con `data-theme="dark"`. El botón escribe `light` o `dark` en `<html>` y lo recuerda en `localStorage` si puede.
-- No hay paletas de marca: el bloque lleva la paleta de Delphos.
+- La paleta, por defecto, es la de Delphos. Con `--palette <id>` en `new` o `build` (una de `single-html palettes`, p. ej. `merkle`) el bloque trae esa paleta de marca ya resuelta en claro y en oscuro: la página no necesita `data-palette`, así que también vale para un Artifact. La marca del bloque la recuerda (`palette=merkle`) y `build` la conserva; `--palette delphos` vuelve a la base.
 
 ## Lista
 

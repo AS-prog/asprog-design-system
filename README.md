@@ -8,7 +8,7 @@ La identidad visual es **Delphos** sobre **Cobalt Grid** (papel crema, una sola 
 
 | Ruta | Qué es |
 |---|---|
-| `system/` | La fuente del sistema: `tokens.json` (y `tokens.css`, generado), `fonts/` y las hojas `css/base.css`, `css/document.css`, `css/view.css` (vistas generadas) y `css/library.css` (sitio: barra lateral y portada); `standalone.css`, los tokens y las hojas de documento en una sola hoja para un documento de un solo fichero (generado); la capa web: `css/site.css`, `astro/` (componentes Astro) y `assets/` (figura e iconos); `design/`, el sistema en formato `DESIGN.md` por paleta y tema (generado) |
+| `system/` | La fuente del sistema: `tokens.json` (y `tokens.css`, generado), `fonts/` y las hojas `css/base.css`, `css/document.css`, `css/view.css` (vistas generadas) y `css/library.css` (sitio: barra lateral y portada); `standalone.css`, los tokens y las hojas de documento en una sola hoja para un documento de un solo fichero, y `standalone/<paleta>.css`, lo mismo con cada paleta de marca (generados); la capa web: `css/site.css`, `astro/` (componentes Astro) y `assets/` (figura e iconos); `design/`, el sistema en formato `DESIGN.md` por paleta y tema (generado) |
 | `plugins/documentation/` | El plugin: skills `method`, `document`, `single`, `change`, `check` y `site`, cada una con sus scripts y plantillas (`check/scripts/delphos-check` y su hook; `site/scripts/site.py`, las plantillas de página y una copia generada de `system/`) |
 | `plugins/diagrams/` | Los 45 tipos de diagrama de diagram-design como SVG en línea con las clases `.d-*` |
 | `examples/sample-project/` | Un proyecto ficticio (un controlador de riego) con su sitio, para probar y como modelo |
@@ -23,7 +23,16 @@ El color tiene dos ejes. `data-theme` elige el tema: `light` (el de partida), `d
 <html lang="es" data-theme="auto" data-palette="merkle">
 ```
 
-Una paleta nueva se añade en `color.palettes` de `system/tokens.json` (solo los colores que cambian, en `light` y `dark`) y `npm run build`; `npm test` mide sus contrastes. En el sitio, `palette = "merkle"` en `site.toml`; en Astro, la prop `palette` de los layouts.
+Una paleta nueva se añade en `color.palettes` de `system/tokens.json` (solo los colores que cambian, en `light` y `dark`) y `npm run build`; `npm test` mide sus contrastes, y la paleta queda disponible en todas las vías sin tocar nada más:
+
+| Vía | Cómo se elige la paleta |
+|---|---|
+| Sitio (`site.py`) y sitio en Markdown (`site-md`) | `palette = "merkle"` en `[project]` de `site.toml` |
+| Un solo fichero (`single-html`) | `--palette merkle` en `new` o `build`; `single-html palettes` lista las que hay |
+| Astro | la prop `palette` de los layouts, o `palette` en el frontmatter |
+| HTML a mano | `data-palette` en `<html>` |
+
+Un solo fichero no lleva `data-palette`: su bloque de estilo trae la paleta ya resuelta, de `system/standalone/<id>.css`. La página [Temas y paletas](examples/sample-project/metodo/temas-y-paletas.html) del ejemplo enseña cada combinación con la clase `doc-sample`, que pinta su contenido con el `data-theme` y el `data-palette` de su propia caja.
 
 ## Vídeo y diapositivas desde HTML (DESIGN.md)
 

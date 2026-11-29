@@ -3,14 +3,15 @@ import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadTokens, buildCss, buildStandaloneTokens } from './tokens-lib.mjs';
+import { loadTokens, buildCss, buildStandaloneTokens, palettes } from './tokens-lib.mjs';
 import { buildDesignMd, designTargets } from './design-md.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SYSTEM = join(ROOT, 'system');
 const PLUGIN = join(ROOT, 'plugins', 'documentation');
 
-export const SHIPPED = ['tokens.css', 'standalone.css', 'css', 'js', 'fonts'];
+export const PALETTE_DIR = 'standalone';
+export const SHIPPED = ['tokens.css', 'standalone.css', PALETTE_DIR, 'css', 'js', 'fonts'];
 export const STANDALONE_SHEETS = ['css/base.css', 'css/document.css', 'css/single.css'];
 
 const WATCHED = /^(doc-|d-|hl-|g-|lib-|notice)/;
@@ -28,16 +29,24 @@ export function version() {
   return JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
 }
 
-/** The single-file stylesheet: standalone tokens followed by the document sheets, comments removed. */
-export function standaloneCss(tokens = loadTokens()) {
+/** The single-file stylesheet: standalone tokens (with a brand palette, if given) followed by the document sheets, comments removed. */
+export function standaloneCss(tokens = loadTokens(), palette = null) {
   const sheets = STANDALONE_SHEETS.map((s) => readFileSync(join(SYSTEM, s), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n{3,}/g, '\n\n').trim());
-  return [buildStandaloneTokens(tokens).trim(), ...sheets].join('\n\n') + '\n';
+  return [buildStandaloneTokens(tokens, palette).trim(), ...sheets].join('\n\n') + '\n';
+}
+
+/** One single-file stylesheet per brand palette: system/standalone/<id>.css. */
+export function paletteSheets(tokens = loadTokens()) {
+  return palettes(tokens).map((p) => ({ file: join(PALETTE_DIR, `${p.id}.css`), css: standaloneCss(tokens, p) }));
 }
 
 function main() {
   const tokens = loadTokens();
   writeFileSync(join(SYSTEM, 'tokens.css'), buildCss(tokens));
   writeFileSync(join(SYSTEM, 'standalone.css'), standaloneCss(tokens));
+  rmSync(join(SYSTEM, PALETTE_DIR), { recursive: true, force: true });
+  mkdirSync(join(SYSTEM, PALETTE_DIR), { recursive: true });
+  for (const p of paletteSheets(tokens)) writeFileSync(join(SYSTEM, p.file), p.css);
   rmSync(join(SYSTEM, 'design'), { recursive: true, force: true });
   mkdirSync(join(SYSTEM, 'design'), { recursive: true });
   for (const d of designTargets(tokens)) writeFileSync(join(SYSTEM, 'design', d.file), buildDesignMd(tokens, d.theme, d.palette));

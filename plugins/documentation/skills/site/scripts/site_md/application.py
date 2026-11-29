@@ -87,6 +87,16 @@ def _version(dirs: SiteDirs, site: SiteMap) -> str:
     return path.read_text(encoding="utf-8").strip()
 
 
+def _palette(dirs: SiteDirs, site: SiteMap) -> None:
+    if not site.palette:
+        return
+    tokens = system_source(dirs, site) / "tokens.css"
+    known = re.findall(r'\[data-palette="([\w-]+)"\]', tokens.read_text(encoding="utf-8")) if tokens.is_file() else []
+    if site.palette not in known:
+        options = ", ".join(sorted(set(known))) or "ninguna"
+        raise ContentError(f"site.toml pide la paleta «{site.palette}» y el sistema trae: {options}")
+
+
 def _home(dirs: SiteDirs, site: SiteMap, renderer: Renderer):
     text = (dirs.root / site.home).read_text(encoding="utf-8")
     m = re.match(r"# (.+?)\n+(.+?)(?:\n\n(.*))?\Z", text, re.S)
@@ -102,6 +112,7 @@ def check(root: Path) -> BuildResult:
     dirs = SiteDirs(root)
     site, rendered, renderer, figures = _load(dirs)
     _version(dirs, site)
+    _palette(dirs, site)
     _home(dirs, site, renderer)
     return BuildResult([rp.page for rp in rendered], sorted(figures.used), root / "dist")
 
@@ -110,6 +121,7 @@ def build(root: Path, out_dir: Path) -> BuildResult:
     dirs = SiteDirs(root)
     site, rendered, renderer, figures = _load(dirs)
     version = _version(dirs, site)
+    _palette(dirs, site)
     if out_dir.exists():
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True)

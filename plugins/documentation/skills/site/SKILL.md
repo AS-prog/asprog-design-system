@@ -79,7 +79,7 @@ Una página que regenera otro script entera pierde la barra: vuelve a ejecutar `
 
 ### Una paleta de marca
 
-Con `palette = "<id>"` en `[project]` de `site.toml` (una de `color.palettes` de `tokens.json`, p. ej. `merkle`), `build` pone `data-palette` en `<html>` de la portada y de cada página del mapa; sin ella, la quita. El claro sigue siendo el tema de partida y el conmutador alterna claro y oscuro dentro de la paleta. Una página enlazada a una copia del sistema anterior a 0.15 no tiene paletas: se queda con la base.
+Con `palette = "<id>"` en `[project]` de `site.toml` (una de `color.palettes` de `tokens.json`, p. ej. `merkle`), `build` pone `data-palette` en `<html>` de la portada y de cada página del mapa; sin ella, la quita. El claro sigue siendo el tema de partida y el conmutador alterna claro y oscuro dentro de la paleta. Una página enlazada a una copia del sistema anterior a 0.15 no tiene paletas: se queda con la base. `site-md` lee la misma clave: pone `data-palette` en cada página que genera, y `check` y `build` fallan si la copia del sistema no trae esa paleta.
 
 ### Copia o jsDelivr
 

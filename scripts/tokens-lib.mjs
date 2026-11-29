@@ -38,11 +38,11 @@ function cssRef(value) {
   return value.replace(/\{(?:color\.)?([\w-]+)\}/g, (_, n) => `var(--${n})`);
 }
 
-function themeBlock(tokens, theme, indent = '') {
+function themeBlock(tokens, theme, indent = '', palette = null) {
   const out = [];
   if (theme !== 'print') out.push(`${indent}  color-scheme: ${theme};`);
   for (const t of tokens.color.tokens) {
-    const raw = typeof t.value === 'string' ? t.value : t.value[theme];
+    const raw = rawColor(tokens, t.name, theme, palette);
     if (raw == null) continue;
     out.push(`${indent}  --${t.name}: ${cssRef(raw)};`);
   }
@@ -88,13 +88,14 @@ export function buildCss(tokens) {
   return L.join('\n');
 }
 
-/** Tokens for a single-file page: light on :root, dark by system preference unless light is forced, and dark when forced; no @font-face and no brand palettes. */
-export function buildStandaloneTokens(tokens) {
+/** Tokens for a single-file page: light on :root, dark by system preference unless light is forced, and dark when forced; no @font-face. A brand palette, if given, is resolved into both themes. */
+export function buildStandaloneTokens(tokens, palette = null) {
   const L = [];
-  L.push(`/* Delphos v${tokens.version} · un solo fichero · generado por npm run build. No se edita a mano. */`, '');
-  L.push(':root {', ...themeBlock(tokens, 'light'), '}', '');
-  L.push('@media (prefers-color-scheme: dark) {', '  :root:not([data-theme="light"]) {', ...themeBlock(tokens, 'dark', '  '), '  }', '}', '');
-  L.push(':root[data-theme="dark"] {', ...themeBlock(tokens, 'dark'), '}', '');
+  const label = palette ? ` · paleta ${palette.name}: ${palette.source ?? 'sin fuente'}` : '';
+  L.push(`/* Delphos v${tokens.version} · un solo fichero${label} · generado por npm run build. No se edita a mano. */`, '');
+  L.push(':root {', ...themeBlock(tokens, 'light', '', palette), '}', '');
+  L.push('@media (prefers-color-scheme: dark) {', '  :root:not([data-theme="light"]) {', ...themeBlock(tokens, 'dark', '  ', palette), '  }', '}', '');
+  L.push(':root[data-theme="dark"] {', ...themeBlock(tokens, 'dark', '', palette), '}', '');
   L.push('@media print {', '  :root, :root[data-theme] {', ...themeBlock(tokens, 'print', '  '), '  }', '}', '');
   L.push(...scalarBlock(tokens));
   return L.join('\n');

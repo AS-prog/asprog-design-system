@@ -8,6 +8,8 @@
 #            Sale de la copia de la skill, o de vendor/design-system/vX.Y/ si el sitio
 #            fija la suya. Tiene que coincidir con la versión de la copia que se usa.
 #   home     el texto de la portada en Markdown (por defecto, home.md)
+#   palette  la paleta de marca (una de color.palettes de tokens.json, p. ej. merkle):
+#            sale como data-palette en <html> de cada página. Sin ella, la de Delphos.
 #
 # [[section]]           una sección de la barra, en orden
 #   title
