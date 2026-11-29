@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 implemented_in: pendiente
 ---
 
@@ -26,6 +26,7 @@ sequenceDiagram
 
 1. **Arranque.** La skill `grill` levanta el servidor con `camino.mjs start` al abrir un grill o una planificación. No hay hook.
 2. **Pila de la página.** React 19, `@ai-sdk/react` (`useChat`) y `@ui-sdk/react`, compilados con Vite a un bundle que viaja dentro de la skill, con versiones fijadas. Medido en el pico: 497 KB, 151 KB con gzip.
+   Mientras UI SDK siga en beta, va solo en el Mac mini de Andrés: el plugin publicado lleva componentes propios con Delphos y el mismo protocolo, y adopta UI SDK y su puente cuando salga la 1.0.
 3. **Ronda.** Cada pregunta es una tool de cliente, `askQuestion`, sin `execute`: llega como parte `tool-askQuestion` en `input-available`. La respuesta es su salida, `{accepted, clarification, wantsDiagram}`. La intro es una parte de texto; la instantánea, `data-snapshot`; el estado de la sesión, `data-status` transitorio; la dirección, un mensaje de usuario. Las respuestas esperan en la página y «Enviar ronda» las añade todas con `addToolOutput`.
 4. **Protocolo.** El UI message stream v1 de AI SDK: la página hace `POST /api/chat` con sus `messages` y el servidor responde con SSE y la cabecera `x-vercel-ai-ui-message-stream: v1`. La respuesta queda abierta hasta que la sesión escribe la ronda siguiente.
 5. **Servidor.** Un solo fichero en Node puro (`node:http`) que escribe el protocolo a mano, sin el paquete `ai`. Un proceso por grill, puerto libre en `127.0.0.1` y token en la URL. Se apaga al cerrar el grill o tras dos horas sin actividad. Las dependencias de npm solo existen al compilar la página.
@@ -48,7 +49,7 @@ Un pico en `/mnt/project-files/camino-local/spike/` (70 líneas de servidor, una
 
 - El aviso «escribe *sigue* en el hilo» solo queda en la variante de artefacto.
 - La skill pasa a tener un paso de compilación: `npm run build` genera el bundle de la página.
-- UI SDK está en beta (`0.1.0-beta.17`) y su README la somete al Public Beta Agreement de Vercel, que limita el uso a personal o interno. Publicarla dentro del plugin está pendiente de decidir.
+- UI SDK está en beta (`0.1.0-beta.17`) y su README la somete al Public Beta Agreement de Vercel, que limita el uso a personal o interno. Por eso no viaja en el plugin hasta la 1.0 (decisión 2).
 - `.grill/` entra en el `.gitignore` de los repos que usen la skill.
 
 ## Opciones descartadas
