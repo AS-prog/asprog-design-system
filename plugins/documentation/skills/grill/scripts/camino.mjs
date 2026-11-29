@@ -149,7 +149,7 @@ const fontFaces = () => FONTS.map(([family, style, weight, file]) => `@font-face
 function page() {
   const nonce = randomBytes(16).toString('base64');
   const script = readFileSync(join(ASSETS, 'page.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
-  const style = [fontFaces(), ...[join(SYSTEM, 'standalone.css'), join(ASSETS, 'page.css')].map((f) => readFileSync(f, 'utf8'))].join('\n');
+  const style = [fontFaces(), ...[join(SYSTEM, 'standalone.css'), join(SYSTEM, 'css', 'view.css'), join(ASSETS, 'page.css')].map((f) => readFileSync(f, 'utf8'))].join('\n');
   const policy = `default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'; font-src data:; script-src 'nonce-${nonce}'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
   const html = `<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>Camino</title><style>${style}</style></head>

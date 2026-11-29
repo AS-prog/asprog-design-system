@@ -42,7 +42,7 @@ function Question({ part, draft, onChange, onDiagram, drawing, disabled }) {
   const state = answerState(part);
   const set = (change) => onChange(part.toolCallId, { ...value, ...change });
   return (
-    <article id={anchor(part)} data-slot="question" data-state={state.key}>
+    <article id={anchor(part)} className="doc-q" data-state={state.key}>
       <header><span data-slot="id">{id}</span><span data-slot="chip">{state.label}</span></header>
       <h3>{title}</h3>
       {body && <p>{body}</p>}
@@ -71,7 +71,7 @@ function Rail({ rounds }) {
         const questions = round.parts.filter((p) => p.input);
         return <ul key={questions[0]?.toolCallId ?? 'empty'}><li data-slot="label">Ronda {questions[0]?.input.round}</li>{questions.map((p) => {
           const state = answerState(p);
-          return <li key={p.toolCallId} data-state={state.key}><a href={`#${anchor(p)}`}>{p.input.id} · {p.input.title}</a><span data-slot="mark">{state.label}</span></li>;
+          return <li key={p.toolCallId} className="doc-state" data-state={state.key}><a href={`#${anchor(p)}`}>{p.input.id} · {p.input.title}</a><span data-slot="mark">{state.label}</span></li>;
         })}</ul>;
       })}
     </nav>
@@ -144,9 +144,9 @@ function Camino({ initial }) {
       </header>
       <div data-slot="workspace">
         <Rail rounds={rounds} />
-        <main>
+        <main className="doc-path">
           {rounds.map((round, index) => (round.parts
-            ? <section key={index} data-slot="round"><header><span data-slot="label">Ronda {round.parts.find((p) => p.input)?.input.round}</span></header>{round.parts.map((part, n) => <Part key={part.toolCallId ?? n} part={part} draft={drafts[part.toolCallId]} disabled={busy} drawing={drawing.includes(part.toolCallId)} onChange={change} onDiagram={askDiagram} />)}</section>
+            ? <section key={index} className="doc-round"><header><span data-slot="label">Ronda {round.parts.find((p) => p.input)?.input.round}</span></header>{round.parts.map((part, n) => <Part key={part.toolCallId ?? n} part={part} draft={drafts[part.toolCallId]} disabled={busy} drawing={drawing.includes(part.toolCallId)} onChange={change} onDiagram={askDiagram} />)}</section>
             : <blockquote key={index}>{round.direction}</blockquote>))}
           {pending.length > 0 && !closed && (
             <form onSubmit={(e) => { e.preventDefault(); send(); }}>
