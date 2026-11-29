@@ -7,6 +7,8 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const SCRIPT = fileURLToPath(import.meta.url);
+const ASSETS = fileURLToPath(new URL('../assets/', import.meta.url));
+const SYSTEM = fileURLToPath(new URL('../../site/system/', import.meta.url));
 const HOST = '127.0.0.1';
 const IDLE_MINUTES = 120;
 const MAX_BODY = 2 * 1024 * 1024;
@@ -51,8 +53,8 @@ export function parseRound(value) {
   if (!Array.isArray(questions) || questions.length === 0) throw new Failure('la ronda lleva al menos una pregunta');
   const parsed = questions.map((q) => {
     if (!isObject(q) || !isFilled(q.id) || !isFilled(q.title)) throw new Failure('cada pregunta lleva id y title');
-    for (const key of ['body', 'recommendation']) if (q[key] !== undefined && !isText(q[key])) throw new Failure(`${key} de ${q.id} es un texto`);
-    return { id: q.id, title: q.title, body: q.body ?? '', recommendation: q.recommendation ?? '' };
+    for (const key of ['body', 'recommendation', 'diagram']) if (q[key] !== undefined && !isText(q[key])) throw new Failure(`${key} de ${q.id} es un texto`);
+    return { id: q.id, title: q.title, body: q.body ?? '', recommendation: q.recommendation ?? '', ...(q.diagram && { diagram: q.diagram }) };
   });
   if (new Set(parsed.map((q) => q.id)).size !== parsed.length) throw new Failure('hay preguntas con el mismo id');
   return { intro, snapshot, questions: parsed };
@@ -134,12 +136,34 @@ function sameToken(expected, given) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
+const FONTS = [
+  ['Newsreader', 'normal', '300 400', 'newsreader-normal-latin'],
+  ['Newsreader', 'italic', '300 400', 'newsreader-italic-latin'],
+  ['Hanken Grotesk', 'normal', '400 600', 'hanken-grotesk-normal-latin'],
+  ['DM Mono', 'normal', '400', 'dm-mono-normal-400-latin'],
+  ['DM Mono', 'normal', '500', 'dm-mono-normal-500-latin'],
+];
+
+const fontFaces = () => FONTS.map(([family, style, weight, file]) => `@font-face { font-family: "${family}"; font-style: ${style}; font-weight: ${weight}; src: url("data:font/woff2;base64,${readFileSync(join(SYSTEM, 'fonts', `${file}.woff2`)).toString('base64')}") format("woff2"); }`).join('\n');
+
+function page() {
+  const nonce = randomBytes(16).toString('base64');
+  const script = readFileSync(join(ASSETS, 'page.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
+  const style = [fontFaces(), ...[join(SYSTEM, 'standalone.css'), join(ASSETS, 'page.css')].map((f) => readFileSync(f, 'utf8'))].join('\n');
+  const policy = `default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'; font-src data:; script-src 'nonce-${nonce}'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
+  const html = `<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>Camino</title><style>${style}</style></head>
+<body><div id="root"></div><script nonce="${nonce}">${script}</script></body></html>`;
+  return { html, policy };
+}
+
 function serve(root, slug) {
   const file = grillFile(root, slug);
   const grill = load(file);
   const idleMs = grill.idleMinutes * 60000;
   const streams = new Set();
   const waiters = new Set();
+  const drawings = new Map();
   let idleTimer;
 
   const persist = () => save(file, grill);
@@ -148,6 +172,12 @@ function serve(root, slug) {
   const json = (res, status, body) => {
     res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
     res.end(JSON.stringify(body));
+  };
+  const nextRequest = () => ({ round: grill.round, request: { question: grill.requests[0], intent: 'diagram' } });
+  const question = (id) => {
+    const part = toolParts(grill.messages).find((p) => p.input.round === grill.round && p.input.id === id);
+    if (!part) throw new Failure(`la pregunta ${id} no está en la ronda ${grill.round}`, 404);
+    return part;
   };
   const submission = () => ({ round: grill.round, ...grill.submission });
   const nextMessageId = () => (grill.messages.at(-1)?.role === 'assistant' ? grill.messages.at(-1).id : `assistant-${grill.round + 1}`);
@@ -171,6 +201,8 @@ function serve(root, slug) {
     for (const res of [...streams]) { write(res, statusChunk('closed', 'El grill está cerrado')); finish(res); }
     for (const res of waiters) json(res, 410, { error: 'el servidor se ha apagado' });
     waiters.clear();
+    for (const res of drawings.keys()) json(res, 410, { error: 'el servidor se ha apagado' });
+    drawings.clear();
     grill.port = null;
     grill.pid = null;
     persist();
@@ -179,7 +211,12 @@ function serve(root, slug) {
   }
 
   const ROUTES = {
-    'GET /api/state': (req, res) => json(res, 200, { slug, title: grill.title, phase: grill.phase, round: grill.round, status: grill.status, messages: grill.messages }),
+    'GET /': (req, res) => {
+      const { html, policy } = page();
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'content-security-policy': policy });
+      res.end(html);
+    },
+    'GET /api/state': (req, res) => json(res, 200, { slug, title: grill.title, phase: grill.phase, round: grill.round, status: grill.status, requests: grill.requests, messages: grill.messages }),
     'POST /api/round': async (req, res) => {
       const body = await readBody(req);
       const round = parseRound(body?.round);
@@ -190,7 +227,7 @@ function serve(root, slug) {
       const id = nextMessageId();
       if (grill.messages.at(-1)?.id === id) grill.messages.at(-1).parts.push(...parts);
       else grill.messages.push({ id, role: 'assistant', parts });
-      Object.assign(grill, { round: body.number, lastRound: round, phase: PHASE.ASKING, submission: null, status: '' });
+      Object.assign(grill, { round: body.number, lastRound: round, phase: PHASE.ASKING, submission: null, requests: [], status: '' });
       persist();
       for (const res of [...streams]) { roundChunks(body.number, parts).forEach((chunk) => write(res, chunk)); finish(res); }
       return json(res, 200, { round: grill.round });
@@ -218,8 +255,29 @@ function serve(root, slug) {
     },
     'GET /api/wait': (req, res) => {
       if (grill.phase === PHASE.ANSWERED) return json(res, 200, submission());
+      if (grill.requests.length) return json(res, 200, nextRequest());
       waiters.add(res);
       res.on('close', () => waiters.delete(res));
+    },
+    'POST /api/diagram/request': async (req, res) => {
+      const { id } = (await readBody(req)) ?? {};
+      question(id);
+      if (grill.phase !== PHASE.ASKING) throw new Failure('la ronda ya está enviada', 409);
+      if (!grill.requests.includes(id)) grill.requests.push(id);
+      persist();
+      drawings.set(res, id);
+      res.on('close', () => drawings.delete(res));
+      for (const waiter of waiters) json(waiter, 200, nextRequest());
+      waiters.clear();
+    },
+    'POST /api/diagram': async (req, res) => {
+      const { id, diagram } = (await readBody(req)) ?? {};
+      if (!isFilled(diagram)) throw new Failure('el diagrama es un texto Mermaid');
+      question(id).input.diagram = diagram;
+      grill.requests = grill.requests.filter((r) => r !== id);
+      persist();
+      for (const [page, wanted] of drawings) if (wanted === id) { drawings.delete(page); json(page, 200, { id, diagram }); }
+      json(res, 200, { id, drawn: true });
     },
     'POST /api/close': (req, res) => {
       grill.phase = PHASE.CLOSED;
@@ -276,6 +334,12 @@ function call(grill, method, path, body) {
 const alive = (grill) => call(grill, 'GET', '/api/state').then(() => true, () => false);
 const link = (grill) => ({ slug: grill.slug, port: grill.port, url: `http://${HOST}:${grill.port}/?token=${grill.token}` });
 
+async function readText(stream) {
+  const pieces = [];
+  for await (const piece of stream) pieces.push(piece);
+  return Buffer.concat(pieces).toString('utf8');
+}
+
 async function readStdin() {
   const value = await readBody(process.stdin);
   if (value === null) throw new Failure('la ronda llega en JSON por la entrada estándar');
@@ -293,7 +357,7 @@ async function start({ root, slug, flags }) {
   const idleMinutes = Number(flags['idle-minutes'] ?? IDLE_MINUTES);
   if (!(idleMinutes > 0)) throw new Failure('idle-minutes es un número mayor que cero');
   save(file, {
-    slug, title: flags.title ?? slug, phase: PHASE.EMPTY, round: 0, lastRound: null, submission: null, status: '', messages: [],
+    slug, title: flags.title ?? slug, phase: PHASE.EMPTY, round: 0, lastRound: null, submission: null, status: '', requests: [], messages: [],
     ...previous,
     token: randomBytes(24).toString('hex'), idleMinutes, wantedPort: Number(flags.port ?? 0), port: null, pid: null,
   });
@@ -312,6 +376,7 @@ const COMMANDS = {
   serve: ({ root, slug }) => { serve(root, slug); },
   round: async ({ grill, words }) => call(grill(), 'POST', '/api/round', { number: Number(words[0]), round: await readStdin() }),
   status: ({ grill, words }) => (words.length ? call(grill(), 'POST', '/api/status', { text: words.join(' ') }) : call(grill(), 'GET', '/api/state')),
+  diagram: async ({ grill, words }) => call(grill(), 'POST', '/api/diagram', { id: words[0], diagram: await readText(process.stdin) }),
   wait: ({ grill }) => call(grill(), 'GET', '/api/wait'),
   close: ({ grill }) => call(grill(), 'POST', '/api/close'),
 };
@@ -320,7 +385,8 @@ const USAGE = `uso: camino.mjs <orden> <slug> [opciones]
   start <slug> [--title texto] [--port n] [--idle-minutes n] [--root dir]
   round <slug> <n>     la ronda en JSON por la entrada estándar
   status <slug> [texto]
-  wait <slug>          sale al llegar las respuestas; código 2 si el servidor se apaga
+  diagram <slug> <Qn>  el Mermaid por la entrada estándar, en el sitio de esa pregunta
+  wait <slug>          sale al llegar las respuestas o al pedir un diagrama; código 2 si el servidor se apaga
   close <slug>`;
 
 function parseArguments(argv) {

@@ -161,3 +161,32 @@ test('close ends the open stream and wait, and the idle limit stops the server',
   const idle = await grill(t, '--idle-minutes', '0.01');
   assert.equal((await idle.run('wait')).code, 2);
 });
+
+test('asking for a diagram wakes wait and draws it inside the same question', async (t) => {
+  const g = await grill(t);
+  await g.round(1, ROUND);
+  const waiting = g.run('wait');
+  const drawn = g.http('/api/diagram/request', { method: 'POST', body: JSON.stringify({ id: 'Q2' }) });
+  assert.deepEqual((await waiting).value, { round: 1, request: { question: 'Q2', intent: 'diagram' } });
+  assert.deepEqual((await g.state()).requests, ['Q2']);
+  const child = spawn(process.execPath, [CAMINO, 'diagram', 'riego', 'Q2', '--root', g.root]);
+  child.stdin.end('flowchart LR');
+  assert.deepEqual(await (await drawn).json(), { id: 'Q2', diagram: 'flowchart LR' });
+  const state = await g.state();
+  assert.deepEqual(state.requests, []);
+  assert.equal(state.phase, 'asking');
+  assert.equal(state.messages[0].parts.find((p) => p.toolCallId === 'r1-Q2').input.diagram, 'flowchart LR');
+  assert.equal((await g.http('/api/diagram/request', { method: 'POST', body: JSON.stringify({ id: 'Q9' }) })).status, 404);
+});
+
+test('the page is self-contained and locked to its own origin', async (t) => {
+  const g = await grill(t);
+  const response = await g.http('/');
+  const policy = response.headers.get('content-security-policy');
+  assert.match(policy, /default-src 'none'; connect-src 'self'/);
+  const html = await response.text();
+  assert.ok(html.includes(`nonce="${/nonce-([^']+)/.exec(policy)[1]}"`));
+  assert.ok(html.includes('<div id="root"></div>'));
+  assert.doesNotMatch(html, /<(script|link)[^>]+(src|href)=/);
+  assert.equal((await fetch(`http://127.0.0.1:${g.port}/`)).status, 401);
+});

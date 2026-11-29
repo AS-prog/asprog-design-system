@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { classes, SHIPPED, standaloneCss, version } from './build.mjs';
 import { loadTokens } from './tokens-lib.mjs';
 import { buildDesignMd, designTargets } from './design-md.mjs';
+import { pageIsCurrent } from './build-page.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PLUGIN = join(ROOT, 'plugins', 'documentation');
@@ -24,7 +25,8 @@ function files(dir, pred = () => true) {
 }
 
 run('node', ['scripts/check-tokens.mjs'], { stdio: ['inherit', 'ignore', 'inherit'] });
-run('node', ['scripts/check-css.mjs', ...files(join(ROOT, 'system', 'css')).map((f) => relative(ROOT, f))]);
+run('node', ['scripts/check-css.mjs', ...files(join(ROOT, 'system', 'css')).map((f) => relative(ROOT, f)), 'plugins/documentation/skills/grill/page/src/page.css']);
+if (!pageIsCurrent()) errors.push('la página del camino no coincide con sus fuentes: ejecuta npm run build');
 
 for (const item of SHIPPED) {
   const src = join(ROOT, 'system', item);
