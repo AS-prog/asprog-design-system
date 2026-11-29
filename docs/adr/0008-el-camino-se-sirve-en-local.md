@@ -33,6 +33,7 @@ sequenceDiagram
 6. **Escucha.** La sesión lanza `camino.mjs wait` como Bash en segundo plano, con un límite de dos horas. El comando sale al llegar el envío e imprime las respuestas en JSON, y el aviso de salida despierta a la sesión. No hay sondeo ni un turno bloqueado.
 7. **Plantilla y Delphos.** Una sola plantilla, `templates/camino.html`, con dos transportes: `artifact` republica la página y `local` usa `EventSource` y `fetch`. El servidor inyecta el estado y sirve Delphos desde la copia de `skills/site/system/` y Pele desde el fichero de la skill, sin CDN.
 8. **ADR 0001.** Sigue en vigor para las sesiones en la nube, donde el navegador no llega al servidor. En local manda este ADR.
+9. **Planificación.** Usa el mismo camino y el mismo servidor, con `kind: plan`. Solo cambian el título y el destino al cerrar: el plan va a la issue o a la PR, no a `docs/grill/`.
 
 ## Consecuencias
 
