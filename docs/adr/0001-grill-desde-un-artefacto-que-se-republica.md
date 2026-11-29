@@ -7,6 +7,16 @@ implemented_in: pendiente
 
 Un grill en el chat llega como un muro de texto y obliga a contestar a mano («Q1 sí, Q2 no porque…»). El grill se conduce desde un artefacto de claude.ai, el camino, que guarda todo su estado en `<script type="application/json" id="state">`. Al enviar una ronda, la página se republica a sí misma con las respuestas; la sesión la lee, calcula la frontera y republica la ronda siguiente. No hay servidor propio ni copiar y pegar.
 
+```mermaid
+flowchart LR
+  env[Envías la ronda] --> pub[La página se republica]
+  pub --> aviso[Aviso: escribe «sigue» en el hilo]
+  aviso --> lee[La sesión relee el camino]
+  lee --> esc[La sesión escribe la ronda siguiente]
+  esc --> env
+  com[Comentario para Claude, por probar] -.-> lee
+```
+
 ## Consecuencias
 
 - Que el republicado despierte solo a la sesión no funciona hoy: falló en las rondas 3 a 6 del grill de #48 aunque la suscripción constaba activa. El camino principal es un aviso en la página, «escribe *sigue* en el hilo», y la skill relee el artefacto en cuanto despierta por cualquier mensaje.

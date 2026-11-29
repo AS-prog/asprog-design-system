@@ -7,6 +7,11 @@ implemented_in: pendiente
 
 La skill vive en `plugins/documentation/skills/grill/` y lleva dentro lo que usa: la plantilla del camino (`templates/camino.html`, con la piel de libreta), el esquema del estado, `pele.global.js`, el formato de exportación (`reference/round.md`) y las instrucciones del ciclo. Es una variante de `grilling` con sus mismas reglas de frontera, no un sustituto: `grilling` sigue sirviendo en el chat.
 
+```mermaid
+flowchart LR
+  pr1[PR 1 · skill grill] --> pr2[PR 2 · capa Delphos] --> pr3[PR 3 · libro en site, issue #50]
+```
+
 Se construye en tres PR, cada una sube la versión menor:
 
 1. La skill `grill`: plantilla, esquema, ciclo, aviso para despertar y exportación.
