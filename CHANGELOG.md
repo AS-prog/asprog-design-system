@@ -2,6 +2,12 @@
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y la versión, [SemVer](https://semver.org/lang/es/).
 
+## 0.23.0 · 2026-11-29
+
+### Añadido
+- `scripts/camino.mjs` en la carpeta de la skill `grill` (#52, paso 1): el servidor local del camino, en un solo fichero de Node sin dependencias. `start`, `round`, `status`, `wait` y `close`. Escucha en `127.0.0.1`, en un puerto libre y con token, y escribe a mano el UI message stream v1 de AI SDK (ADR 0008). `wait` sale al llegar las respuestas y despierta a la sesión. El estado vive en `.grill/<slug>.json`, que git no sube, y el servidor se apaga al cerrar el grill o tras dos horas sin actividad. No llama a ningún modelo ni lee credenciales. La página y `SKILL.md` llegan en los pasos 2 y 4.
+- `npm test` prueba el protocolo (`scripts/test-camino.mjs`).
+
 ## 0.21.0 · 2026-11-28
 
 ### Añadido
