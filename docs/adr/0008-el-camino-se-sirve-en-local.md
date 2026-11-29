@@ -37,6 +37,8 @@ sequenceDiagram
 11. **ADR 0001.** Sigue en vigor, sin portar, para las sesiones en la nube, donde el navegador no llega al servidor. En local manda este ADR.
 12. **Planificación.** La misma app con `kind: plan`. Al cerrar exporta a la issue o a la PR, no a `docs/grill/`.
 13. **Prototipo.** La rama `feat/grill-me-ui` se cierra sin fusionar cuando esta app funcione; de ella quedan el token y el `wait`.
+14. **Rehacer una pregunta.** Junto a la aclaración, dos botones: «Reformula la pregunta» y «Rehaz el diagrama». Envían en el acto un mensaje de usuario con `metadata: {question, intent}`, sin esperar al resto de la ronda. Despiertan a la sesión, que devuelve por el mismo stream una `tool-askQuestion` nueva con el mismo `id` de pregunta; la página enseña la última y conserva lo ya contestado.
+15. **Términos de uso.** El diseño cumple los de Anthropic, Google y OpenAI con cuatro líneas rojas: el servidor no llama a modelos ni lee credenciales; ninguna ronda sale sin que el desarrollador envíe; el servidor no se ofrece a otras personas; y un agente no invoca a otro. Revisión completa en [docs/research/2026-11-29-terminos-camino-local.md](../research/2026-11-29-terminos-camino-local.md).
 
 ## Comprobado
 
@@ -46,7 +48,7 @@ Un pico en `/mnt/project-files/camino-local/spike/` (70 líneas de servidor, una
 
 - El aviso «escribe *sigue* en el hilo» solo queda en la variante de artefacto.
 - La skill pasa a tener un paso de compilación: `npm run build` genera el bundle de la página.
-- UI SDK está en beta (`0.1.0-beta.17`): la versión queda fijada y una subida se prueba con el pico.
+- UI SDK está en beta (`0.1.0-beta.17`) y su README la somete al Public Beta Agreement de Vercel, que limita el uso a personal o interno. Publicarla dentro del plugin está pendiente de decidir.
 - `.grill/` entra en el `.gitignore` de los repos que usen la skill.
 
 ## Opciones descartadas
