@@ -83,6 +83,9 @@ catch { errors.push('las pruebas del aviso del tag fallan: node scripts/test-rel
 try { run('node', ['scripts/test-single.mjs'], { stdio: ['inherit', 'ignore', 'inherit'] }); }
 catch { errors.push('las pruebas de un solo fichero fallan: node scripts/test-single.mjs'); }
 
+try { run('node', ['--test', 'scripts/test-camino.mjs'], { stdio: ['inherit', 'ignore', 'inherit'] }); }
+catch { errors.push('las pruebas del camino fallan: node --test scripts/test-camino.mjs'); }
+
 {
   const CDN = `https://cdn.jsdelivr.net/gh/AS-prog/asprog-design-system@v${version()}/system`;
   const tmp = mkdtempSync(join(tmpdir(), 'site-cdn-'));

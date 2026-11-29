@@ -1,0 +1,163 @@
+#!/usr/bin/env node
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { request } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import test from 'node:test';
+
+const CAMINO = fileURLToPath(new URL('../plugins/documentation/skills/grill/scripts/camino.mjs', import.meta.url));
+const ROUND = { intro: 'Cómo riega la zona norte', snapshot: { mermaid: 'flowchart LR\n  a --> b' }, questions: [{ id: 'Q1', title: '¿Riego por lotes?', body: 'Ocho sensores', recommendation: 'Sí' }, { id: 'Q2', title: '¿Un reintento?' }] };
+const NEXT = { questions: [{ id: 'Q3', title: '¿Avisos?' }] };
+const OUTPUT = { accepted: true, clarification: '', wantsDiagram: false };
+
+function cli(root, args, input) {
+  return new Promise((done) => {
+    const child = spawn(process.execPath, [CAMINO, ...args, '--root', root]);
+    let out = '';
+    let err = '';
+    child.stdout.on('data', (d) => { out += d; });
+    child.stderr.on('data', (d) => { err += d; });
+    child.on('close', (code) => done({ code, err, value: out ? JSON.parse(out) : null }));
+    child.stdin.on('error', () => {});
+    child.stdin.end(input === undefined ? '' : JSON.stringify(input));
+  });
+}
+
+async function grill(t, ...flags) {
+  const root = mkdtempSync(join(tmpdir(), 'camino-'));
+  const run = (...args) => cli(root, [args[0], 'riego', ...args.slice(1)]);
+  const round = (n, value) => cli(root, ['round', 'riego', String(n)], value);
+  const started = await run('start', ...flags);
+  assert.equal(started.code, 0, started.err);
+  t.after(async () => { await run('close'); rmSync(root, { recursive: true, force: true }); });
+  const { url, port } = started.value;
+  const token = new URL(url).searchParams.get('token');
+  const http = (path, init = {}) => fetch(`http://127.0.0.1:${port}${path}`, { ...init, headers: { authorization: `Bearer ${token}`, ...init.headers } });
+  const post = (messages) => http('/api/chat', { method: 'POST', body: JSON.stringify({ id: 'riego', messages }) });
+  const state = async () => (await http('/api/state')).json();
+  const answered = async (output = OUTPUT) => (await state()).messages.map((m) => ({ ...m, parts: m.parts.map((p) => (p.state === 'input-available' ? { ...p, state: 'output-available', output } : p)) }));
+  return { root, run, round, started, port, token, http, post, state, answered };
+}
+
+const events = (text) => text.split('\n\n').filter((b) => b.startsWith('data: ')).map((b) => b.slice(6)).map((d) => (d === '[DONE]' ? d : JSON.parse(d)));
+const types = (list) => list.map((e) => e.type ?? e);
+
+test('a round streams in the UI message stream v1 order', async (t) => {
+  const g = await grill(t);
+  const response = await g.http('/api/chat/riego/stream');
+  assert.equal(response.headers.get('x-vercel-ai-ui-message-stream'), 'v1');
+  assert.match(response.headers.get('content-type'), /text\/event-stream/);
+  assert.equal((await g.round(1, ROUND)).code, 0);
+  const list = events(await response.text());
+  assert.deepEqual(types(list), ['start', 'data-status', 'start-step', 'text-start', 'text-delta', 'text-end', 'data-snapshot', 'tool-input-available', 'tool-input-available', 'finish-step', 'finish', '[DONE]']);
+  assert.equal(list[1].transient, true);
+  assert.equal(list[4].delta, ROUND.intro);
+  assert.deepEqual(list[6].data, ROUND.snapshot);
+  assert.deepEqual(list[7], { type: 'tool-input-available', toolCallId: 'r1-Q1', toolName: 'askQuestion', input: { round: 1, ...ROUND.questions[0] } });
+});
+
+test('sending the round wakes wait and the same POST carries the next round', async (t) => {
+  const g = await grill(t);
+  await g.round(1, ROUND);
+  const waiting = g.run('wait');
+  const response = await g.post(await g.answered({ ...OUTPUT, clarification: 'solo de noche' }));
+  const woken = await waiting;
+  assert.equal(woken.code, 0);
+  assert.deepEqual(woken.value, { round: 1, answers: ['Q1', 'Q2'].map((id) => ({ id, accepted: true, clarification: 'solo de noche', wantsDiagram: false })), direction: '' });
+  await g.run('status', 'La sesión piensa');
+  await g.round(2, NEXT);
+  const list = events(await response.text());
+  assert.equal(list[0].messageId, 'assistant-1');
+  assert.ok(list.some((e) => e.type === 'data-status' && e.data.text === 'La sesión piensa'));
+  assert.equal(list.find((e) => e.type === 'tool-input-available').toolCallId, 'r2-Q3');
+  assert.equal(list.at(-1), '[DONE]');
+  assert.equal((await g.state()).messages.length, 1);
+});
+
+test('a direction arrives as a user message and opens a new assistant message', async (t) => {
+  const g = await grill(t);
+  await g.round(1, ROUND);
+  const response = await g.post([...await g.answered(), { id: 'u1', role: 'user', parts: [{ type: 'text', text: 'Más despacio' }] }]);
+  assert.equal((await g.run('wait')).value.direction, 'Más despacio');
+  await g.round(2, NEXT);
+  assert.equal(events(await response.text())[0].messageId, 'assistant-2');
+  assert.deepEqual((await g.state()).messages.map((m) => m.role), ['assistant', 'user', 'assistant']);
+});
+
+test('nothing leaves until the whole round is sent', async (t) => {
+  const g = await grill(t);
+  await g.round(1, ROUND);
+  let awake = false;
+  const waiting = g.run('wait').then((r) => { awake = true; return r; });
+  const half = await g.answered();
+  half[0].parts = half[0].parts.filter((p) => p.toolCallId !== 'r1-Q2');
+  assert.equal((await g.post(half)).status, 400);
+  assert.equal((await g.post(await g.answered({ accepted: 'yes' }))).status, 400);
+  assert.equal((await g.round(2, NEXT)).code, 1);
+  assert.equal((await g.state()).phase, 'asking');
+  assert.equal(awake, false);
+  await g.post(await g.answered());
+  assert.equal((await waiting).code, 0);
+});
+
+test('the client cannot rewrite what the session asked', async (t) => {
+  const g = await grill(t);
+  await g.round(1, ROUND);
+  const forged = await g.answered();
+  forged[0].parts.find((p) => p.toolCallId === 'r1-Q1').input.title = 'Otra';
+  await g.post(forged);
+  assert.equal((await g.state()).messages[0].parts.find((p) => p.toolCallId === 'r1-Q1').input.title, ROUND.questions[0].title);
+});
+
+test('a round is repeatable, ordered and validated', async (t) => {
+  const g = await grill(t);
+  assert.equal((await g.round(2, ROUND)).code, 1);
+  assert.equal((await g.round(1, { questions: [] })).code, 1);
+  assert.equal((await g.round(1, { questions: [{ id: 'Q1', title: 'a' }, { id: 'Q1', title: 'b' }] })).code, 1);
+  assert.equal((await g.round(1, ROUND)).code, 0);
+  assert.equal((await g.round(1, ROUND)).value.repeated, true);
+  assert.equal((await g.state()).messages[0].parts.filter((p) => p.type === 'tool-askQuestion').length, 2);
+  assert.equal((await g.http('/api/chat/riego/stream')).status, 204);
+});
+
+test('only a holder of the token on the local address gets in', async (t) => {
+  const g = await grill(t);
+  assert.equal((await g.http('/api/state', { headers: { authorization: 'Bearer no' } })).status, 401);
+  assert.equal((await fetch(`http://127.0.0.1:${g.port}/api/state`)).status, 401);
+  const rebound = await new Promise((done) => request({ host: '127.0.0.1', port: g.port, path: '/api/state', headers: { host: 'evil.test', authorization: `Bearer ${g.token}` } }, (r) => { r.resume(); done(r.statusCode); }).end());
+  assert.equal(rebound, 403);
+  const file = join(g.root, '.grill', 'riego.json');
+  assert.equal(statSync(file).mode & 0o777, 0o600);
+  assert.equal(readFileSync(join(g.root, '.grill', '.gitignore'), 'utf8'), '*\n');
+  assert.equal((await cli(g.root, ['start', '../fuera'])).code, 1);
+});
+
+test('start is idempotent and the rounds survive a restart', async (t) => {
+  const g = await grill(t);
+  await g.round(1, ROUND);
+  assert.deepEqual((await g.run('start')).value, g.started.value);
+  process.kill(JSON.parse(readFileSync(join(g.root, '.grill', 'riego.json'), 'utf8')).pid, 'SIGKILL');
+  await new Promise((r) => setTimeout(r, 200));
+  const again = await g.run('start');
+  assert.notEqual(again.value.url, g.started.value.url);
+  const state = await g.run('status');
+  assert.equal(state.value.round, 1);
+  assert.equal(state.value.phase, 'asking');
+});
+
+test('close ends the open stream and wait, and the idle limit stops the server', async (t) => {
+  const g = await grill(t);
+  const response = await g.http('/api/chat/riego/stream');
+  const waiting = g.run('wait');
+  await new Promise((r) => setTimeout(r, 300));
+  assert.equal((await g.run('close')).code, 0);
+  assert.equal((await waiting).code, 2);
+  const list = events(await response.text());
+  assert.equal(list.at(-1), '[DONE]');
+  assert.ok(list.some((e) => e.type === 'data-status' && e.data.state === 'closed'));
+  const idle = await grill(t, '--idle-minutes', '0.01');
+  assert.equal((await idle.run('wait')).code, 2);
+});
