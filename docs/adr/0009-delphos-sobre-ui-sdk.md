@@ -36,14 +36,14 @@ flowchart LR
 | Paso | Qué | Versión |
 |---|---|---|
 | 1 | Este ADR y la prueba: `ui.css` con `toggle` y `collapsible`, el pliegue de la barra lateral sobre `<ui-collapsible>` en el ejemplo | 0.28.0 |
-| 2 | Tema como preferencia; `ThemeToggle` y `ThemeScript` sobre UI SDK; web andresrsotelo.dev sube de tag | 0.29.0 |
+| 2 | Tema como preferencia; `ThemeToggle` y `ThemeScript` sobre UI SDK; web andresrsotelo.dev sube de tag (no se publica mientras rija el acuerdo de beta) | 0.29.0 |
 | 3 | Controles de la figura de cubos y el índice sobre UI SDK | 0.30.0 |
 | 4 | Catálogo: piel para el resto de componentes que el sistema quiera ofrecer (pestañas, diálogo, menú, aviso…) | 0.31.0 |
 | 5 | compass consume `ui.css` y `@ui-sdk/react` en vez de sus componentes propios | compass |
 
 ## Consecuencias
 
-- UI SDK sigue en beta (`0.1.0-beta.25` el 2026-12-11). Se fija a versión exacta y cada subida es un cambio propio. El ADR 0001 de compass lo dejaba fuera del plugin por el Public Beta Agreement que citaba su README; los paquetes de `0.1.0-beta.25` ya no lo citan y declaran Apache-2.0. Hay que confirmarlo en ui-sdk.dev antes de publicar el paso 2.
+- UI SDK sigue en beta: `0.1.0-beta.25` el 2026-12-11, 22 versiones desde el 12 de noviembre, sin fecha de 1.0. Se fija a versión exacta y cada subida es un cambio propio. El código es Apache-2.0, pero el README del repo (`vercel-labs/ui`) somete la beta al [Public Beta Agreement](https://vercel.com/docs/release-phases/public-beta-agreement) de Vercel, que limita el uso a personal o interno. Los README de los paquetes de npm no lo citan; el del repo, sí. Publicar el sistema con UI SDK dentro (plugin, jsDelivr) choca con ese acuerdo hasta la 1.0: es la decisión que falta.
 - Las páginas que hoy no llevan JavaScript (el documento de un solo fichero, el sitio) pasan a llevar un módulo. Solo se incluyen los componentes que la página usa.
 - Las clases con comportamiento (`lib-fold`, `doc-theme`, `figure-controls`) desaparecen al migrar su pieza: sube la menor (0.x).
 - #46 y #47 esperaban 0.28.0: la que se fusione después renumera.
