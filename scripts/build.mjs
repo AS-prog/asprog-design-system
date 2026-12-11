@@ -10,7 +10,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SYSTEM = join(ROOT, 'system');
 const PLUGIN = join(ROOT, 'plugins', 'documentation');
 
-export const SHIPPED = ['tokens.css', 'standalone.css', 'css', 'js', 'fonts'];
+export const SHIPPED = ['tokens.css', 'standalone.css', 'css', 'js', 'ui', 'fonts'];
 export const STANDALONE_SHEETS = ['css/base.css', 'css/document.css', 'css/single.css'];
 
 const WATCHED = /^(doc-|d-|hl-|g-|lib-|notice)/;

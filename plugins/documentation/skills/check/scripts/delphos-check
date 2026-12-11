@@ -10,6 +10,7 @@ const ALLOWED_HOSTS = new Set();
 const SHEETS = ['tokens.css', 'css/base.css', 'css/document.css'];
 const VIEW_SHEET = 'css/view.css';
 const LIBRARY_SHEET = 'css/library.css';
+const UI_SHEET = 'css/ui.css';
 const COLOR_ATTRS = ['fill', 'stroke', 'color', 'stop-color', 'flood-color', 'lighting-color', 'bgcolor'];
 const COLOR_OK = new Set(['currentcolor', 'none', 'inherit', 'transparent', '']);
 const CDN = 'https://cdn.jsdelivr.net/gh/AS-prog/asprog-design-system@';
@@ -170,7 +171,8 @@ export function check(src, { fragment = false, single = isSingle(src), allowHost
     const sheets = tags.filter((t) => t[1].toLowerCase() === 'link' && /stylesheet/i.test(attr(t[0], 'rel') ?? '')).map((t) => ({ href: attr(t[0], 'href') ?? '', line: lineOf(body, t.index) }));
     const isView = sheets.some((l) => l.href.endsWith(VIEW_SHEET));
     const isLibrary = sheets.some((l) => l.href.endsWith(LIBRARY_SHEET));
-    const wanted = [...SHEETS, ...(isView ? [VIEW_SHEET] : []), ...(isLibrary ? [LIBRARY_SHEET] : [])];
+    const isUi = sheets.some((l) => l.href.endsWith(UI_SHEET));
+    const wanted = [...SHEETS, ...(isView ? [VIEW_SHEET] : []), ...(isLibrary ? [LIBRARY_SHEET] : []), ...(isUi ? [UI_SHEET] : [])];
     const expected = wanted.map((s) => sheets.find((l) => l.href.endsWith(s)));
     if (sheets.length !== wanted.length || expected.some((e, i) => !e || sheets[i] !== e)) {
       fail(4, sheets[0]?.line ?? 1, `hojas: se esperan exactamente ${wanted.join(', ')} en ese orden; hay ${sheets.map((l) => l.href).join(', ') || 'ninguna'}`);

@@ -1,0 +1,65 @@
+@layer ui-sdk;
+
+[data-slot="collapsible"] { display: block; }
+
+[data-slot="collapsible-trigger"] {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  padding: var(--s-2) 0;
+  background: transparent;
+  border: 0;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+[data-slot="collapsible-trigger"]::before {
+  content: "▸";
+  color: var(--muted);
+  font-family: var(--f-mono);
+  transition: transform var(--dur) var(--ease);
+}
+[data-slot="collapsible-trigger"][data-open]::before { transform: rotate(90deg); }
+[data-slot="collapsible-trigger"]:hover::before { color: var(--ink); }
+[data-slot="collapsible-trigger"]:focus { outline: none; }
+[data-slot="collapsible-trigger"]:focus-visible { outline: var(--focus); outline-offset: var(--focus-offset); }
+[data-slot="collapsible-trigger"][data-disabled] { color: var(--muted); cursor: default; }
+
+[data-slot="collapsible-panel"] {
+  display: block;
+  overflow: hidden;
+  height: var(--collapsible-panel-height, auto);
+  padding-left: var(--s-5);
+  transition: height var(--dur) var(--ease);
+}
+
+[data-slot="toggle"] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-4);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-2);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: var(--t-3);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+[data-slot="toggle"]:hover { border-color: var(--ink); }
+[data-slot="toggle"][data-pressed] { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+[data-slot="toggle"][data-disabled] { opacity: .5; cursor: default; }
+[data-slot="toggle"]:focus { outline: none; }
+[data-slot="toggle"]:focus-visible { outline: var(--focus); outline-offset: var(--focus-offset); }
+
+[data-slot="toggle-group"] { display: inline-flex; gap: var(--s-2); }
+[data-slot="toggle-group"][data-orientation="vertical"] { flex-direction: column; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="collapsible-trigger"]::before,
+  [data-slot="collapsible-panel"],
+  [data-slot="toggle"] { transition: none; }
+}
