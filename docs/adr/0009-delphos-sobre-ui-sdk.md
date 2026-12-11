@@ -27,7 +27,7 @@ flowchart LR
 2. **Adaptador.** `@ui-sdk/web` (Web Components) para todo lo que el sistema entrega: la capa Astro, el sitio de `site.py` y el documento de un solo fichero. Funciona sin framework y se mejora sobre HTML ya servido. `@ui-sdk/react` solo en compass, que ya es React.
 3. **Piel.** Una hoja nueva, `system/css/ui.css`, pinta las partes por `[data-slot]` y sus atributos de estado, solo con tokens. Va detrás de `@layer ui-sdk` para que gane siempre a la capa de UI SDK. No se carga `web.css` de UI SDK: Delphos lo sustituye.
 4. **Tema.** El tema claro/oscuro pasa a ser una preferencia de UI SDK (`createPreference` con `attribute: "data-theme"` y `preferencesScript`), que sustituye a `ThemeScript.astro` y al script de `ThemeToggle.astro`. Se conserva la clave `tema` de `localStorage` para no perder la elección de quien ya visitó la web. `data-palette` sigue igual.
-5. **Entrega.** El bundle de los componentes que usa el sistema se compila en `npm run build` a `system/ui/` (fijado a una versión exacta de UI SDK) y viaja como el resto: por tag en jsDelivr, en el plugin y en línea en el documento de un solo fichero.
+5. **Entrega.** `npm run ui` copia de `@ui-sdk/web` (carpeta `browser`) el cargador `web.js`, los módulos de los componentes que lista `uiSdk.components` en `package.json` con sus trozos compartidos, y `layer.css` de `@ui-sdk/core`, a `system/ui/`. La versión se fija en `uiSdk.version`. `system/ui/` se sube al repo, así que el CI no necesita red; `npm run build` lo copia al plugin y viaja como el resto, por tag en jsDelivr. `ui.css` importa `../ui/layer.css`.
 6. **Sin JavaScript.** Todo sigue legible sin script: el HTML servido ya lleva el estado inicial (`aria-expanded`, `hidden`), como pide la guía de renderizado en servidor de UI SDK.
 7. **Comprobación.** `delphos-check` y `check-css.mjs` aprenden `ui.css`; `npm test` usa el kit de pruebas de `@ui-sdk/core` para el teclado y el ARIA de cada pieza.
 
@@ -35,15 +35,16 @@ flowchart LR
 
 | Paso | Qué | Versión |
 |---|---|---|
-| 1 | Este ADR y la prueba: `ui.css` con `toggle` y `collapsible`, el pliegue de la barra lateral sobre `<ui-collapsible>` en el ejemplo | 0.28.0 |
+| 1 | Este ADR y la prueba: `system/ui/` con `toggle` y `collapsible`, `ui.css`, `delphos-check` admite `css/ui.css` y la página `examples/ui/` | 0.28.0 |
 | 2 | Tema como preferencia; `ThemeToggle` y `ThemeScript` sobre UI SDK; web andresrsotelo.dev sube de tag (no se publica mientras rija el acuerdo de beta) | 0.29.0 |
-| 3 | Controles de la figura de cubos y el índice sobre UI SDK | 0.30.0 |
+| 3 | Pliegue de la barra lateral (`site.py` escribe `<ui-collapsible>` en vez de que `library-fold.js` lo monte), controles de la figura de cubos e índice | 0.30.0 |
 | 4 | Catálogo: piel para el resto de componentes que el sistema quiera ofrecer (pestañas, diálogo, menú, aviso…) | 0.31.0 |
 | 5 | compass consume `ui.css` y `@ui-sdk/react` en vez de sus componentes propios | compass |
 
 ## Consecuencias
 
 - UI SDK sigue en beta: `0.1.0-beta.25` el 2026-12-11, 22 versiones desde el 12 de noviembre, sin fecha de 1.0. Se fija a versión exacta y cada subida es un cambio propio. El código es Apache-2.0, pero el README del repo (`vercel-labs/ui`) somete la beta al [Public Beta Agreement](https://vercel.com/docs/release-phases/public-beta-agreement) de Vercel, que limita el uso a personal o interno. Los README de los paquetes de npm no lo citan; el del repo, sí. Publicar el sistema con UI SDK dentro (plugin, jsDelivr) choca con ese acuerdo hasta la 1.0: es la decisión que falta.
+- Los módulos no se ejecutan abiertos desde el disco (`file://`): una página del sitio abierta así queda sin comportamiento, con los paneles abiertos. El documento de un solo fichero tendrá que llevar el módulo en línea.
 - Las páginas que hoy no llevan JavaScript (el documento de un solo fichero, el sitio) pasan a llevar un módulo. Solo se incluyen los componentes que la página usa.
 - Las clases con comportamiento (`lib-fold`, `doc-theme`, `figure-controls`) desaparecen al migrar su pieza: sube la menor (0.x).
 - #46 y #47 esperaban 0.28.0: la que se fusione después renumera.
