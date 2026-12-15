@@ -40,6 +40,7 @@ La estructura entera, con el `AGENTS.md` de partida, está en [reference/folders
 - **Lo vivo se mantiene al día.** Una página técnica desfasada se corrige con un cambio propio, no con una nota.
 - **El diseño manda.** Si el código contradice `diseno/` o `decisiones/`, se dice: o se corrige el código, o se abre una ficha para cambiar el diseño.
 - **Solo se citan hashes publicados.** `<repo>@hash` o `<repo>:<ruta>`; tras un rebase, el hash nuevo.
+- **Se explica con gráficos.** Todo documento lleva al menos una figura que explica, dibujada con la skill `diagram`, y el texto apoya al gráfico. En un plan, la figura es el grafo de dependencias entre tareas; en un ticket, dónde encaja en ese grafo y qué construye. En un solo fichero lo comprueba `delphos-check` (regla 10).
 - **Cada cambio es un ensayo.** Se enseña el diff o el plan y se pide confirmación antes del commit.
 
 ## Lista final
@@ -47,6 +48,7 @@ La estructura entera, con el `AGENTS.md` de partida, está en [reference/folders
 - [ ] No duplica un documento existente (paso 1).
 - [ ] Carpeta, nombre y secciones del tipo; ficha técnica (`doc-meta`) si es fechado.
 - [ ] Voz: conclusión primero, cifras reales o marcadas con `≈`, comandos copiables.
+- [ ] Explica con al menos una figura y el texto la apoya; un plan lleva su grafo de dependencias.
 - [ ] Si enseña un cambio: la figura sigue `change-figures.md` y su PNG está en `figuras/`.
 - [ ] Si lleva página: pasa `delphos-check`, está en el mapa del sitio y se ve bien en claro y en oscuro.
 - [ ] Si toca código: el diseño tiene su reflejo en la misma rama.
