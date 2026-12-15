@@ -22,6 +22,7 @@ const FILL = {
   date: '2026-11-28',
   'borrador | revisado | vigente | archivado': 'borrador',
   'Sección 1': 'Qué mide',
+  'figura: figure.figwrap de la skill diagram, con title y desc': '<figure class="figwrap"><svg role="img" viewBox="0 0 10 10"><title>Caja</title><desc>Una caja.</desc><rect class="d-box" x="1" y="1" width="8" height="8"/></svg><figcaption>Una caja.</figcaption></figure>',
   texto: 'El controlador lee la humedad cada diez minutos.',
   'Fuente: ruta.md o enlace': 'Fuente: informe.md',
 };
@@ -61,6 +62,7 @@ try {
   bad('script-src.html', page.replace('</title>', '</title>\n<script src="https://cdn.jsdelivr.net/npm/x@1.0.0/x.js"></script>'), 3);
   bad('local-img.html', page.replace('</article>', '<img src="figura.png" alt="Figura" />\n</article>'), 3);
   bad('edited-style.html', page.replace('--ink: #1f2be0;', '--ink: #000000;'), 1);
+  bad('no-figure.html', page.replace(/<figure\b[\s\S]*?<\/figure>/g, ''), 10);
   bad('two-blocks.html', page.replace('</head>', '<!-- single:style v0 fonts=embed sha256=0 --><!-- /single:style -->\n</head>'), 1);
 
   const plain = join(tmp, 'plain.html');

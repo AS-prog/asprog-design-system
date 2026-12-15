@@ -164,6 +164,8 @@ export function check(src, { fragment = false, single = isSingle(src), allowHost
 
   if (isFragment) return errors;
 
+  if (single && /<article\b[^>]*\bdoc-prose\b/i.test(body) && !/<figure\b|<svg\b/i.test(body)) fail(10, 1, 'un documento de un solo fichero explica con al menos una figura (figure.figwrap con su svg); el texto la apoya');
+
   if (single) {
     for (const t of tags) if (t[1].toLowerCase() === 'link' && /stylesheet/i.test(attr(t[0], 'rel') ?? '')) fail(4, lineOf(body, t.index), `<link rel="stylesheet"> fuera del bloque single:style: un solo fichero no enlaza hojas`);
   } else {
