@@ -58,7 +58,7 @@ Los límites por tipo (líneas de vida, carriles, barras, fases…) están en `l
 - [ ] Un foco, dos como mucho, y marcado con `d-fill` o con una palabra, no con un color.
 - [ ] Los estados `g-ok` / `g-warn` / `g-stop` siempre con una palabra o una forma.
 - [ ] Solo clases de `style-guide.md`; ningún `fill`, `stroke`, `font-family`, `font-size`, `rx`, `stroke-width`, `style`, `<style>`, `<filter>`, `<image>`, hex.
-- [ ] `svg` con `viewBox` (560 a 760 de ancho), `role="img"`, `aria-labelledby`; `<title>` primero y `<desc>` con ids `{slug}-title` / `{slug}-desc`.
+- [ ] `svg` con `viewBox` de 560 a 760 de ancho, o hasta 1.120 si la figura lleva `doc-wide`; `role="img"`, `aria-labelledby`; `<title>` primero y `<desc>` con ids `{slug}-title` / `{slug}-desc`.
 - [ ] Flechas antes que cajas; marcadores con id prefijado; las seis reglas del §3.
 - [ ] Mono (`d-tm`) solo para dato; nombres en `d-t`; etiquetas pequeñas en `d-sm`.
 - [ ] Geometría en la rejilla de 4 px; leyenda, si la hay, en una fila al pie.

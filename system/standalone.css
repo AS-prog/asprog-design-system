@@ -1,4 +1,4 @@
-/* Delphos v0.29.0 · un solo fichero · generado por npm run build. No se edita a mano. */
+/* Delphos v0.30.0 · un solo fichero · generado por npm run build. No se edita a mano. */
 
 :root {
   color-scheme: light;
@@ -186,6 +186,8 @@
   --measure-wide: 40rem;
   --doc-width: 47rem;
   --compare-width: 87.5rem;
+  --wide-width: 70rem;
+  --wide-min: 56rem;
   --unit: 40px;
   --grid-max: 100rem;
   --grid-margin: clamp(1.25rem, 5vw, 6rem);
@@ -464,10 +466,8 @@ code { font-family: var(--f-mono); font-size: .875em; }
 .notice > * + * { margin-top: var(--s-2); }
 .notice p { max-width: none; }
 .notice-title { display: block; font-family: var(--f-mono); font-size: var(--t-1); text-transform: uppercase; letter-spacing: var(--ls-mono); margin-bottom: var(--s-1); }
-
 .notice-important, .notice-risk { border-top-color: var(--ink); }
 .notice-risk .notice-title::before { content: "⚠ "; }
-
 .notice-pending { background: transparent; border: 1px dashed var(--rule); border-top: 2px dashed var(--ink); }
 
 .tags { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
@@ -487,9 +487,13 @@ a.tag:hover { color: var(--ink); border-color: var(--ink); }
 .doc-compare { display: grid; grid-template-columns: 1fr; gap: var(--s-6); }
 .doc-compare-col { min-width: 0; }
 .doc-compare-label { font-family: var(--f-mono); font-size: var(--t-2); margin: 0 0 var(--s-3); padding-bottom: var(--s-2); border-bottom: var(--line-faint); }
-
 .doc-new, tr.doc-new td, tr.doc-new code { color: var(--proposal); }
+.doc-prose figure.doc-wide { max-width: none; overflow-x: auto; }
+.doc-wide svg { min-width: var(--wide-min); }
 @media (min-width: 62.5rem) {
+  .doc-prose figure.doc-wide { width: min(var(--wide-width), 100vw - 2 * var(--grid-margin)); position: relative; left: 50%; transform: translateX(-50%); overflow-x: visible; }
+  .lib .doc-prose figure.doc-wide { width: min(var(--wide-width), 100vw - var(--nav-width) - var(--s-9) - var(--grid-margin)); left: 0; transform: none; }
+  .doc-wide svg { min-width: 0; }
   .doc-compare { grid-template-columns: 1fr 1fr; width: min(var(--compare-width), 100vw - 2 * var(--grid-margin)); position: relative; left: 50%; transform: translateX(-50%); }
   .lib .doc-compare { width: min(var(--compare-width), 100vw - var(--nav-width) - var(--s-9) - var(--grid-margin)); left: 0; transform: none; }
 }

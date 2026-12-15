@@ -309,6 +309,8 @@
   --measure-wide: 40rem;
   --doc-width: 47rem;
   --compare-width: 87.5rem;
+  --wide-width: 70rem;
+  --wide-min: 56rem;
   --unit: 40px;
   --grid-max: 100rem;
   --grid-margin: clamp(1.25rem, 5vw, 6rem);
