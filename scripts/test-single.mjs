@@ -79,6 +79,7 @@ try {
   assert.doesNotMatch(artifact, /<!doctype|<html\b|<\/?body\b|<\/?head\b|<meta charset/i, 'un artefacto no lleva su propio documento');
   assert.match(artifact, /<title>Informe de riego<\/title>/, 'un artefacto lleva su <title>');
   assert.match(artifact, /fonts=google/, 'un artefacto toma las fuentes de Google por defecto');
+  assert.match(artifact, /setAttribute\('data-theme', t === 'dark' \? 'dark' : 'light'\)/, 'un artefacto arranca en tema claro salvo que la persona eligiera el oscuro');
   r = check(art);
   assert.equal(r.status, 0, `el artefacto pasa delphos-check:\n${r.stderr}`);
 

@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Lector de sensores</title>
     <meta name="description" content="Lee la humedad de cada parcela cada diez minutos y guarda las lecturas válidas." />
-    <!-- single:style v0.29.0 fonts=google sha256=d7c231249eda10f5429fc2d5775252d79658dc8e48166a6ac24bc38c39d7f020 -->
+    <!-- single:style v0.30.0 fonts=google sha256=17c70ba7af68eab0d2f0aa14d11db79cbf7dcd247471b23bb51fa2dc1d0b0974 -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400..600&family=Newsreader:ital,wght@0,300..400;1,300..400&display=swap" />
     <style>
-/* Delphos v0.29.0 · un solo fichero · generado por npm run build. No se edita a mano. */
+/* Delphos v0.30.0 · un solo fichero · generado por npm run build. No se edita a mano. */
 
 :root {
   color-scheme: light;
@@ -43,41 +43,6 @@
   --series-4: #7d3682;
   --series-5: #7e5700;
   --series-6: #007096;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --ink: #f0ebde;
-    --ground: #090c3f;
-    --paper: #090c3f;
-    --rule: rgba(240, 235, 222, .30);
-    --rule-soft: rgba(240, 235, 222, .16);
-    --grid: rgba(240, 235, 222, .07);
-    --muted: #afadb1;
-    --accent: var(--ink);
-    --ok: #f0ebde;
-    --warn: #cdcac6;
-    --stop: #aba8ae;
-    --solution: #7fd69a;
-    --solution-bg: #0f3a3a;
-    --pending-a: #f0b85a;
-    --pending-b: #c5a3f5;
-    --proposal: #ff8a80;
-    --note-bg: #171949;
-    --note-ink: #f0ebde;
-    --note-rule: rgba(240, 235, 222, .30);
-    --cube-top: #262c86;
-    --cube-right: #151a5a;
-    --cube-left: #1d2270;
-    --cube-apex: #1f2be0;
-    --series-1: #00976b;
-    --series-2: #6e93ed;
-    --series-3: #f48573;
-    --series-4: #e598ea;
-    --series-5: #f7b94e;
-    --series-6: #9cdeff;
-  }
 }
 
 :root[data-theme="dark"] {
@@ -553,10 +518,11 @@ a.tag:hover { color: var(--ink); border-color: var(--ink); }
 </style>
     <!-- /single:style -->
     <script>
+      var t = null;
       try {
-        var t = localStorage.getItem('tema');
-        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+        t = localStorage.getItem('tema');
       } catch (e) {}
+      document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
     </script>
   </head>
   <body>
