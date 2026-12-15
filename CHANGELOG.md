@@ -2,6 +2,16 @@
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y la versión, [SemVer](https://semver.org/lang/es/).
 
+## 0.28.0 · 2026-12-15
+
+### Añadido
+- Regla 10 de `delphos-check`: un documento de un solo fichero sin ninguna figura falla. Todo documento explica con un gráfico y el texto lo apoya.
+- `method`: la regla «Se explica con gráficos». En un plan, la figura es el grafo de dependencias entre tareas; en un ticket, dónde encaja en ese grafo.
+- `change`: cada ticket (sub-issue) lleva su artefacto, un solo fichero que explica cada paso. Se sube con `gh issue artifact create` y se reemplaza con `gh issue artifact edit`.
+- La plantilla de plan pide el grafo de dependencias, y la de un solo fichero trae el hueco de la figura.
+- Regla 11 de `delphos-check`: una caja o un texto que se salen del `viewBox` fallan. La skill `diagram` añade a su lista que todo quepa: el texto en su caja, nada fuera del `viewBox` y ninguna etiqueta encima de otra pieza.
+- `diagram` pide comparar dos o tres tipos del catálogo antes de elegir, y variar los tipos dentro de un documento.
+
 ## 0.27.0 · 2026-11-29
 
 ### Quitado

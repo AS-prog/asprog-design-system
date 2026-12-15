@@ -162,7 +162,24 @@ export function check(src, { fragment = false, single = isSingle(src), allowHost
     }
   }
 
+  for (const m of body.matchAll(/<svg\b([^>]*)>([\s\S]*?)<\/svg>/gi)) {
+    const vb = (attr(`<svg${m[1]}>`, 'viewBox') ?? '').trim().split(/[\s,]+/).map(Number);
+    if (vb.length !== 4 || vb.some(Number.isNaN) || /\btransform\s*=/i.test(m[2])) continue;
+    const [, , w, h] = vb;
+    const at = lineOf(body, m.index);
+    for (const r of m[2].matchAll(/<rect\b[^>]*>/gi)) {
+      const n = (k) => Number(attr(r[0], k) ?? 0);
+      if (n('x') + n('width') > w + 0.5 || n('y') + n('height') > h + 0.5) fail(11, at, `una caja se sale del viewBox (${w}×${h}): x=${n('x')} y=${n('y')} ancho=${n('width')} alto=${n('height')}`);
+    }
+    for (const t of m[2].matchAll(/<text\b[^>]*>/gi)) {
+      const x = Number(attr(t[0], 'x') ?? 0), y = Number(attr(t[0], 'y') ?? 0);
+      if (x > w + 0.5 || y > h + 0.5) fail(11, at, `un texto empieza fuera del viewBox (${w}×${h}): x=${x} y=${y}`);
+    }
+  }
+
   if (isFragment) return errors;
+
+  if (single && /<article\b[^>]*\bdoc-prose\b/i.test(body) && !/<figure\b|<svg\b/i.test(body)) fail(10, 1, 'un documento de un solo fichero explica con al menos una figura (figure.figwrap con su svg); el texto la apoya');
 
   if (single) {
     for (const t of tags) if (t[1].toLowerCase() === 'link' && /stylesheet/i.test(attr(t[0], 'rel') ?? '')) fail(4, lineOf(body, t.index), `<link rel="stylesheet"> fuera del bloque single:style: un solo fichero no enlaza hojas`);
