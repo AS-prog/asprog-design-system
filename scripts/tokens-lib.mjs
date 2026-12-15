@@ -88,12 +88,11 @@ export function buildCss(tokens) {
   return L.join('\n');
 }
 
-/** Tokens for a single-file page: light on :root, dark by system preference unless light is forced, and dark when forced; no @font-face and no brand palettes. */
+/** Tokens for a single-file page: light by default, dark only when the reader picks it; no @font-face and no brand palettes. */
 export function buildStandaloneTokens(tokens) {
   const L = [];
   L.push(`/* Delphos v${tokens.version} · un solo fichero · generado por npm run build. No se edita a mano. */`, '');
   L.push(':root {', ...themeBlock(tokens, 'light'), '}', '');
-  L.push('@media (prefers-color-scheme: dark) {', '  :root:not([data-theme="light"]) {', ...themeBlock(tokens, 'dark', '  '), '  }', '}', '');
   L.push(':root[data-theme="dark"] {', ...themeBlock(tokens, 'dark'), '}', '');
   L.push('@media print {', '  :root, :root[data-theme] {', ...themeBlock(tokens, 'print', '  '), '  }', '}', '');
   L.push(...scalarBlock(tokens));

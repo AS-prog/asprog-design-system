@@ -29,7 +29,7 @@ Si la página va a vivir en el sitio del proyecto, no es esta skill: es `documen
 
 - Lo escribe `single-html` y lleva en el comentario la versión del sistema, las fuentes y un `sha256` de su contenido. `delphos-check` lo recalcula: si alguien toca el bloque a mano, falla.
 - Para pasar a la versión nueva del sistema, o cambiar de fuentes: `single-html build <ruta.html> [--fonts embed|google]`. Solo cambia el bloque.
-- El tema por defecto es el claro, también en un Artifact y en el artefacto de una issue: el arranque fija `data-theme="light"` y no sigue al sistema. El oscuro solo sale si la persona lo elige con el botón, que escribe `light` o `dark` en `<html>` y lo recuerda en `localStorage` si puede.
+- El tema por defecto es el claro, también en un Artifact y en el artefacto de una issue: el arranque fija `data-theme="light"` y el bloque de estilo no trae `prefers-color-scheme`, así que sale en claro aunque el visor quite el script o los atributos, como hace GitHub con el artefacto de una issue. El oscuro solo sale si la persona lo elige con el botón, que escribe `light` o `dark` en `<html>` y lo recuerda en `localStorage` si puede.
 - No hay paletas de marca: el bloque lleva la paleta de Delphos.
 
 ## Lista

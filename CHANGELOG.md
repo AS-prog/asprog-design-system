@@ -6,6 +6,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y l
 
 ### Cambiado
 - Un documento de un solo fichero, un Artifact o el artefacto de una issue, arranca en tema claro: la plantilla de `single` fija `data-theme="light"` y ya no sigue a `prefers-color-scheme`. El oscuro solo sale si la persona lo elige con el botón, que lo recuerda en `localStorage`. Se prueba en `scripts/test-single.mjs`.
+- El bloque `single:style` (`standalone.css`) deja de traer el oscuro por `prefers-color-scheme`: el oscuro solo con `data-theme="dark"`. GitHub muestra el artefacto de una issue sin el script ni los atributos de `<html>`, y con su tema oscuro el documento salía en oscuro.
 
 ## 0.29.0 · 2026-12-15
 
