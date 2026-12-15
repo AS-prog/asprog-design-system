@@ -2,6 +2,11 @@
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y la versión, [SemVer](https://semver.org/lang/es/).
 
+## 0.30.0 · 2026-12-15
+
+### Cambiado
+- Un documento de un solo fichero, un Artifact o el artefacto de una issue, arranca en tema claro: la plantilla de `single` fija `data-theme="light"` y ya no sigue a `prefers-color-scheme`. El oscuro solo sale si la persona lo elige con el botón, que lo recuerda en `localStorage`. Se prueba en `scripts/test-single.mjs`.
+
 ## 0.29.0 · 2026-12-15
 
 ### Añadido

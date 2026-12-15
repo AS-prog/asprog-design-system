@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -8,10 +8,11 @@
     <!-- single:style -->
     <!-- /single:style -->
     <script>
+      var t = null;
       try {
-        var t = localStorage.getItem('tema');
-        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+        t = localStorage.getItem('tema');
       } catch (e) {}
+      document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
     </script>
   </head>
   <body>
