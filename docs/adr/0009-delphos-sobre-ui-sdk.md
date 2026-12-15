@@ -35,7 +35,7 @@ flowchart LR
 
 | Paso | Qué | Versión |
 |---|---|---|
-| 1 | Este ADR y la prueba: `system/ui/` con `toggle` y `collapsible`, `ui.css`, `delphos-check` admite `css/ui.css` y la página `examples/ui/` | 0.28.0 |
+| 1 | Este ADR y la prueba: `system/ui/` con `toggle` y `collapsible`, `ui.css`, `delphos-check` admite `css/ui.css` y la página `examples/ui/` | 0.29.0 |
 | 2 | Tema como preferencia (`js/theme.js`); `ThemeToggle` lo usa. La web andresrsotelo.dev subiría de tag (no se publica mientras rija el acuerdo de beta) | 0.29.0 |
 | 3 | `site.py` y sus plantillas: pliegue de la barra lateral con `<ui-collapsible>` y el tema con `js/theme.js`; controles de la figura de cubos e índice | 0.30.0 |
 | 4 | Catálogo: piel para el resto de componentes que el sistema quiera ofrecer (pestañas, diálogo, menú, aviso…) | 0.31.0 |
@@ -47,7 +47,7 @@ flowchart LR
 - Los módulos no se ejecutan abiertos desde el disco (`file://`): una página del sitio abierta así queda sin comportamiento, con los paneles abiertos. El documento de un solo fichero tendrá que llevar el módulo en línea.
 - Las páginas que hoy no llevan JavaScript (el documento de un solo fichero, el sitio) pasan a llevar un módulo. Solo se incluyen los componentes que la página usa.
 - Las clases con comportamiento (`lib-fold`, `doc-theme`, `figure-controls`) desaparecen al migrar su pieza: sube la menor (0.x).
-- #46 y #47 esperaban 0.28.0: la que se fusione después renumera.
+- La rama sube la versión una vez por encima de `main`; si `main` avanza, se renumera al fusionar `main`.
 
 ## Alternativas
 
