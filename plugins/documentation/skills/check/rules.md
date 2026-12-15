@@ -1,6 +1,6 @@
 # Reglas de delphos-check
 
-Las diez reglas que aplica `scripts/delphos-check` de esta skill a una página HTML. Cada una cita la sección de `skills/document/guide.md` de la que sale. Un fragmento suelto (`figure.figwrap` sin `<html>`) solo pasa por las reglas 1, 2, 3, 7 y 8.
+Las once reglas que aplica `scripts/delphos-check` de esta skill a una página HTML. Cada una cita la sección de `skills/document/guide.md` de la que sale. Un fragmento suelto (`figure.figwrap` sin `<html>`) solo pasa por las reglas 1, 2, 3, 7, 8 y 11.
 
 | Regla | Qué busca | De dónde sale |
 | --- | --- | --- |
@@ -14,6 +14,7 @@ Las diez reglas que aplica `scripts/delphos-check` de esta skill a una página H
 | 8 | Clases con prefijo `doc-`, `d-`, `hl-`, `g-`, `lib-` o `notice` que no existen en las hojas (`classes.json`, generado). Si la página enlaza el sistema en jsDelivr, las del `classes.json` de ese tag | §5 |
 | 9 | `<title>` y `meta[name=description]` con texto, y ningún marcador `{{…}}` sin rellenar | §2 |
 | 10 | Un documento de un solo fichero (`single`: un plan, un ticket, un artefacto de issue) sin ninguna figura. Todo documento explica con un gráfico y el texto lo apoya. Solo se aplica a un solo fichero | skill `method` |
+| 11 | Una caja (`rect`) o un texto que se salen del `viewBox` de su `svg`: la figura se corta al verla. No mide si un texto cabe en su caja ni revisa un `svg` con `transform`: eso se repasa a mano (skill `diagram`, §5) | skill `diagram` |
 
 ## Un solo fichero
 

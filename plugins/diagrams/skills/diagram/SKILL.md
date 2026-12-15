@@ -62,6 +62,7 @@ Los límites por tipo (líneas de vida, carriles, barras, fases…) están en `l
 - [ ] Flechas antes que cajas; marcadores con id prefijado; las seis reglas del §3.
 - [ ] Mono (`d-tm`) solo para dato; nombres en `d-t`; etiquetas pequeñas en `d-sm`.
 - [ ] Geometría en la rejilla de 4 px; leyenda, si la hay, en una fila al pie.
+- [ ] Todo cabe. Cada texto dentro de su caja: a 12,5 px, mono ≈ 7,5 px por carácter y `d-t`/`d-sm` ≈ 6,5, más 8 px de margen a cada lado. Si no cabe, se acorta el texto o se ensancha la caja, nunca se baja la letra. Ninguna caja ni etiqueta pasa del `viewBox` (`delphos-check`, regla 11), el alto sale de la última fila más su margen, y ninguna etiqueta pisa otra pieza.
 - [ ] Pie en `figcaption`, en español, si aporta algo.
 - [ ] `delphos-check` pasa (plugin `documentation`), o la lista anterior repasada a mano.
 

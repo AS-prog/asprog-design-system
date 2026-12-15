@@ -63,6 +63,7 @@ try {
   bad('local-img.html', page.replace('</article>', '<img src="figura.png" alt="Figura" />\n</article>'), 3);
   bad('edited-style.html', page.replace('--ink: #1f2be0;', '--ink: #000000;'), 1);
   bad('no-figure.html', page.replace(/<figure\b[\s\S]*?<\/figure>/g, ''), 10);
+  bad('out-of-box.html', page.replace('<rect class="d-box" x="1" y="1" width="8" height="8"/>', '<rect class="d-box" x="1" y="1" width="20" height="8"/>'), 11);
   bad('two-blocks.html', page.replace('</head>', '<!-- single:style v0 fonts=embed sha256=0 --><!-- /single:style -->\n</head>'), 1);
 
   const plain = join(tmp, 'plain.html');
