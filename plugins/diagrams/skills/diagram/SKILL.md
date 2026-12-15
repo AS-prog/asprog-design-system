@@ -21,7 +21,7 @@ Las referencias de upstream están en inglés y hablan de *coral*, *accent*, *mu
 ## 2. Flujo
 
 1. **¿Hace falta dibujar?** Si una tabla de tres columnas o un párrafo cuentan lo mismo, no se dibuja. Un diagrama de una sola forma es una frase.
-2. **Tipo.** De `types.md`; si dos encajan, el del eje dominante. Carga la referencia.
+2. **Tipo, probando más de uno.** No te quedes con cajas y flechas por costumbre. Saca de `types.md` dos o tres candidatos que encajen, por ejemplo red de cronograma, Gantt o grafo de dependencias para un plan, o medallion, flujo de datos o capas para una arquitectura. Di en una línea qué enseña cada uno y quédate con el que mejor explica; si dos encajan, el del eje dominante. En un mismo documento, varía los tipos cuando cada figura cuenta una cosa distinta. Carga la referencia del elegido.
 3. **Plan en una línea** antes de dibujar: tipo (y patrón, si lo hay), ancho del `viewBox` y qué deja fuera el presupuesto. Si quien pide está, que redirija; si no, sigue y anota las suposiciones junto al resultado. Sáltalo solo cuando la petición ya fija tipo y contenido.
 4. **Borra antes que añadir.** Densidad 4/10: dos nodos que siempre van juntos son uno; una flecha que se deduce del orden sobra; más de 9 nodos son dos diagramas (vista general + detalle).
 5. **Dibuja** como fragmento (`output-spec.md`): flechas antes que cajas, máscaras `d-mask` bajo cada etiqueta de flecha, ids con el prefijo del diagrama. Clases y nada más: cero `fill`, `stroke`, `font-*`, `rx`, `style`.
@@ -53,7 +53,7 @@ Los límites por tipo (líneas de vida, carriles, barras, fases…) están en `l
 ## 5. Antes de darlo por bueno
 
 - [ ] Una tabla o un párrafo no lo contarían igual.
-- [ ] Cargada la referencia del tipo; dicho el plan antes de dibujar.
+- [ ] Comparados dos o tres tipos de `types.md` antes de elegir; cargada la referencia del elegido y dicho el plan antes de dibujar.
 - [ ] Nada que borrar: ni nodo, ni flecha, ni etiqueta que la forma ya cuente.
 - [ ] Un foco, dos como mucho, y marcado con `d-fill` o con una palabra, no con un color.
 - [ ] Los estados `g-ok` / `g-warn` / `g-stop` siempre con una palabra o una forma.
