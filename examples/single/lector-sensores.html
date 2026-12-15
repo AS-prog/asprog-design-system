@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Lector de sensores</title>
     <meta name="description" content="Lee la humedad de cada parcela cada diez minutos y guarda las lecturas válidas." />
-    <!-- single:style v0.28.0 fonts=google sha256=9601e8504c324abd492d67f8b02ffc74a52cf4ddf7f3c221a118c56680f05c17 -->
+    <!-- single:style v0.29.0 fonts=google sha256=d7c231249eda10f5429fc2d5775252d79658dc8e48166a6ac24bc38c39d7f020 -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400..600&family=Newsreader:ital,wght@0,300..400;1,300..400&display=swap" />
     <style>
-/* Delphos v0.28.0 · un solo fichero · generado por npm run build. No se edita a mano. */
+/* Delphos v0.29.0 · un solo fichero · generado por npm run build. No se edita a mano. */
 
 :root {
   color-scheme: light;
@@ -198,6 +198,8 @@
   --measure-wide: 40rem;
   --doc-width: 47rem;
   --compare-width: 87.5rem;
+  --wide-width: 70rem;
+  --wide-min: 56rem;
   --unit: 40px;
   --grid-max: 100rem;
   --grid-margin: clamp(1.25rem, 5vw, 6rem);
@@ -476,10 +478,8 @@ code { font-family: var(--f-mono); font-size: .875em; }
 .notice > * + * { margin-top: var(--s-2); }
 .notice p { max-width: none; }
 .notice-title { display: block; font-family: var(--f-mono); font-size: var(--t-1); text-transform: uppercase; letter-spacing: var(--ls-mono); margin-bottom: var(--s-1); }
-
 .notice-important, .notice-risk { border-top-color: var(--ink); }
 .notice-risk .notice-title::before { content: "⚠ "; }
-
 .notice-pending { background: transparent; border: 1px dashed var(--rule); border-top: 2px dashed var(--ink); }
 
 .tags { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
@@ -499,9 +499,13 @@ a.tag:hover { color: var(--ink); border-color: var(--ink); }
 .doc-compare { display: grid; grid-template-columns: 1fr; gap: var(--s-6); }
 .doc-compare-col { min-width: 0; }
 .doc-compare-label { font-family: var(--f-mono); font-size: var(--t-2); margin: 0 0 var(--s-3); padding-bottom: var(--s-2); border-bottom: var(--line-faint); }
-
 .doc-new, tr.doc-new td, tr.doc-new code { color: var(--proposal); }
+.doc-prose figure.doc-wide { max-width: none; overflow-x: auto; }
+.doc-wide svg { min-width: var(--wide-min); }
 @media (min-width: 62.5rem) {
+  .doc-prose figure.doc-wide { width: min(var(--wide-width), 100vw - 2 * var(--grid-margin)); position: relative; left: 50%; transform: translateX(-50%); overflow-x: visible; }
+  .lib .doc-prose figure.doc-wide { width: min(var(--wide-width), 100vw - var(--nav-width) - var(--s-9) - var(--grid-margin)); left: 0; transform: none; }
+  .doc-wide svg { min-width: 0; }
   .doc-compare { grid-template-columns: 1fr 1fr; width: min(var(--compare-width), 100vw - 2 * var(--grid-margin)); position: relative; left: 50%; transform: translateX(-50%); }
   .lib .doc-compare { width: min(var(--compare-width), 100vw - var(--nav-width) - var(--s-9) - var(--grid-margin)); left: 0; transform: none; }
 }
@@ -638,7 +642,8 @@ a.tag:hover { color: var(--ink); border-color: var(--ink); }
           <thead><tr><th>Fecha</th><th>Ficha</th><th>Qué cambió</th></tr></thead>
           <tbody><tr><td>2026-11-05</td><td>RS 01</td><td>Nace el componente (implementación)</td></tr></tbody>
         </table>
-      </article>
+      <figure class="figwrap doc-wide"><svg viewBox="0 0 1120 80" role="img" aria-labelledby="ancha-t ancha-d" xmlns="http://www.w3.org/2000/svg"><title id="ancha-t">Ciclo de lectura completo</title><desc id="ancha-d">Seis pasos en fila, de leer la sonda a publicar el resumen.</desc><rect class="d-box d-fill" x="6" y="16" width="160" height="48"/><text class="d-t" x="18" y="45">Leer sonda</text><rect class="d-box d-fill" x="196" y="16" width="160" height="48"/><text class="d-t" x="208" y="45">Filtrar ruido</text><line class="d-line" x1="166" y1="40" x2="196" y2="40"/><rect class="d-box d-fill" x="385" y="16" width="160" height="48"/><text class="d-t" x="397" y="45">Agrupar por lote</text><line class="d-line" x1="356" y1="40" x2="385" y2="40"/><rect class="d-box d-fill" x="575" y="16" width="160" height="48"/><text class="d-t" x="587" y="45">Escribir lectura</text><line class="d-line" x1="545" y1="40" x2="575" y2="40"/><rect class="d-box d-fill" x="764" y="16" width="160" height="48"/><text class="d-t" x="776" y="45">Avisar si falta</text><line class="d-line" x1="735" y1="40" x2="764" y2="40"/><rect class="d-box d-fill" x="954" y="16" width="160" height="48"/><text class="d-t" x="966" y="45">Publicar resumen</text><line class="d-line" x1="924" y1="40" x2="954" y2="40"/></svg><figcaption>Figura ancha (<code>doc-wide</code>): seis pasos que a 760 px no caben con letra legible.</figcaption></figure>
+</article>
 
       <footer class="doc-footer">
         <span>Fuente: tecnica/lector-sensores/README.md</span>

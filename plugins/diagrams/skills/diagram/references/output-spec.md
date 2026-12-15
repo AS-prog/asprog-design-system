@@ -34,7 +34,7 @@ El documento ya carga `tokens.css`, `css/base.css` y `css/document.css`: el frag
 
 ## Tamaño
 
-El ancho útil del documento es `--doc-width` (47 rem, unos 750 px). Un `viewBox` de **560 a 760 unidades de ancho** se ve a escala 1 o algo menor; con más de 760 los textos de 13 px se encogen al escalar y dejan de leerse en móvil. Si el diagrama necesita más ancho, es que sobran nodos (presupuesto de `layout-budget.md`) o son dos diagramas.
+El ancho útil del documento es `--doc-width` (47 rem, unos 750 px). Un `viewBox` de **560 a 760 unidades de ancho** se ve a escala 1 o algo menor; con más de 760 los textos de 13 px se encogen al escalar y dejan de leerse en móvil. Si el diagrama necesita más ancho, primero mira si sobran nodos (presupuesto de `layout-budget.md`) o son dos diagramas. Si se lee mejor entero, como un grafo de dependencias o una arquitectura con muchas capas, la figura lleva `class="figwrap doc-wide"` y su `viewBox` llega hasta **1.120 de ancho**: a partir de 62.5 rem sale del ancho del documento hasta `--wide-width` (70 rem), y en pantalla estrecha se desplaza en horizontal con un mínimo de `--wide-min` (56 rem), sin encoger la letra.
 
 Alto libre: el que pida el contenido más 16 unidades de margen arriba y abajo.
 

@@ -2,6 +2,15 @@
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y la versión, [SemVer](https://semver.org/lang/es/).
 
+## 0.29.0 · 2026-12-15
+
+### Añadido
+- Figura ancha, `.doc-wide`: una `figure.figwrap` con esta clase sale del ancho del documento a partir de 62.5rem, hasta `--wide-width` (70rem, 1.120 px). En pantalla estrecha se desplaza en horizontal con un mínimo de `--wide-min` (56rem), en vez de encoger la letra.
+- `diagram`: el `viewBox` va de 560 a 760 de ancho, o hasta 1.120 con `doc-wide`. `output-spec.md` dice cuándo usarla.
+
+### Cambiado
+- `document.css` pierde sus comentarios, como pide la guía al tocar un archivo.
+
 ## 0.28.0 · 2026-12-15
 
 ### Añadido
