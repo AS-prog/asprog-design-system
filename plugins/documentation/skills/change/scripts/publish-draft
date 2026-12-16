@@ -83,10 +83,15 @@ function slug(text) {
     .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 }
 
+const NEEDS_TOPIC = ['ticket', 'plan'];
+
 function artifactName(draft, html, issue = '<N>') {
   const type = slug(draft.type) || 'borrador';
   const topic = slug(basename(dirname(resolve(html)))).replace(/^\d+[a-z]?-/, '');
   const suffix = topic && topic !== type && !/^\d+[a-z]?$/.test(topic) ? `-${topic}` : '';
+  if (!suffix && NEEDS_TOPIC.includes(type)) {
+    throw new Stop(`un ${type} necesita tema: la carpeta de ${html} debe llamarse <tema> (p. ej. .scratch/30b-conciliacion/), no ${basename(dirname(resolve(html)))}`);
+  }
   return `${type}-${issue}${suffix}.html`;
 }
 
@@ -116,6 +121,7 @@ function main() {
     const check = spawnSync('node', [CHECK, html], { stdio: ['ignore', 'ignore', 'inherit'] });
     if (check.status !== 0) throw new Stop(`${html} no pasa delphos-check: no se publica`);
   }
+  if (html) artifactName(draft, html);
   const files = [args.draft, html].filter(Boolean);
   if (!args.apply) return showPlan(draft, parent, files, html);
 

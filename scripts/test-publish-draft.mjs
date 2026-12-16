@@ -180,6 +180,28 @@ test('en seco el artefacto se nombra <tipo>-<N>-<tema> sin el número de la carp
   assert.ok(r.out.includes('artefacto: bug-<N>-lector-sensores.html'), r.out);
 });
 
+test('un ticket sin tema en la carpeta no publica nada y dice qué falta', () => {
+  const ws = workspace({ draft: DRAFT.replace('type: bug', 'type: ticket'), html: true });
+  const bare = join(ws.dir, 'site', 'tecnica', 'ticket');
+  cpSync(join(ws.dir, 'site', 'tecnica', 'lector-sensores'), bare, { recursive: true });
+  rmSync(join(ws.dir, 'site', 'tecnica', 'lector-sensores'), { recursive: true });
+  ws.md = join(bare, 'borrador.md');
+  for (const args of [[], ['--apply']]) {
+    const r = publish(ws, args);
+    assert.notEqual(r.code, 0);
+    assert.deepEqual(r.calls, []);
+    assert.ok(r.err.includes('tema'), r.err);
+  }
+  assert.ok(existsSync(ws.md) && existsSync(join(bare, 'borrador.html')));
+});
+
+test('un ticket con tema se nombra ticket-<N>-<tema>', () => {
+  const ws = workspace({ draft: DRAFT.replace('type: bug', 'type: ticket'), html: true });
+  const r = publish(ws);
+  assert.equal(r.code, 0, r.err);
+  assert.ok(r.out.includes('artefacto: ticket-<N>-lector-sensores.html'), r.out);
+});
+
 let failed = 0;
 for (const [name, fn] of cases) {
   try { fn(); console.log(`✓ ${name}`); } catch (e) { failed++; console.error(`✗ ${name}\n  ${String(e.message).split('\n').join('\n  ')}`); }

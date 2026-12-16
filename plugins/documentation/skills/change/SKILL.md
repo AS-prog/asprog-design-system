@@ -35,7 +35,7 @@ Hecho cuando cada sub-issue tiene su artefacto al día. Un ticket sin artefacto 
 
 ## Nombres de los artefactos de una issue
 
-Un artefacto se llama `<tipo>-<N>[-<tema>].html`: minúsculas, guiones y sin acentos. `<N>` es el número del issue que lo lleva, nunca el de otro, y `<tema>` es opcional. Los tipos son `plan`, `mapa` (el mapa de lotes, en el issue del plan), `ticket`, `lote` (el lote antes de lanzarse), `cierre` y `retro`, y los de los borradores (`bug`, `enhancement`). Hay un artefacto por tipo y por issue: si cambia, se reemplaza con `gh issue artifact edit … --name` o `--body-file`, no se sube otro. `publish-draft` ya lo nombra así: el tipo sale del frontmatter y el tema, de la carpeta de `.scratch/` sin su número delante. Los ficheros que lee una herramienta (`batch-bundle.json`) conservan su nombre.
+Un artefacto se llama `<tipo>-<N>[-<tema>].html`: minúsculas, guiones y sin acentos. `<N>` es el número del issue que lo lleva, nunca el de otro. `<tema>` son de dos a cuatro palabras del título del issue; es obligatorio en `ticket` y `plan`, y opcional en los demás. Los tipos son `plan`, `mapa` (el mapa de lotes, en el issue del plan), `ticket`, `lote` (el lote antes de lanzarse), `cierre` y `retro`, y los de los borradores (`bug`, `enhancement`). Hay un artefacto por tipo y por issue: si cambia, se reemplaza con `gh issue artifact edit … --name` o `--body-file`, no se sube otro. `publish-draft` ya lo nombra así: el tipo sale del frontmatter y el tema, de la carpeta de `.scratch/` sin su número delante; si es un `ticket` o un `plan` y la carpeta no da tema, no publica. Los ficheros que lee una herramienta (`batch-bundle.json`) conservan su nombre.
 
 ## El diseño de un lote
 
@@ -53,5 +53,5 @@ Al cerrar un lote, su estado final va en `cierre-<N>.html`, en el mismo issue de
 - [ ] La PR sigue su plantilla, con cifras reales y `Closes #N` al final.
 - [ ] Cada ticket (sub-issue) tiene su artefacto: un solo fichero con su figura, subido con `gh issue artifact create`.
 - [ ] Un `lote-<N>.html` lleva su diseño por bandas con `data-piece`, y su `cierre-<N>.html` reutiliza esa figura con estados.
-- [ ] Cada artefacto de una issue se llama `<tipo>-<N>[-<tema>].html` y hay uno por tipo.
+- [ ] Cada artefacto de una issue se llama `<tipo>-<N>[-<tema>].html`, con tema si es `ticket` o `plan`, y hay uno por tipo.
 - [ ] Un borrador se publica con `scripts/publish-draft`, solo por orden de la persona: tiene su issue con texto, etiquetas, padre y artefacto, y ya no está en `.scratch/`.

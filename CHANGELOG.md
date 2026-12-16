@@ -13,6 +13,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y l
 
 ### Cambiado
 - `publish-draft` nombra el artefacto `<tipo>-<N>-<tema>.html`: el tipo sale del frontmatter, `<N>` es el issue creado y el tema, la carpeta de `.scratch/` sin su número delante. Antes usaba el nombre de la carpeta tal cual. Se prueba en `scripts/test-publish-draft.mjs`.
+- El tema es obligatorio en los artefactos `ticket` y `plan`: `publish-draft` no publica nada, ni en seco ni con `--apply`, si la carpeta de `.scratch/` no da tema. Se prueba en `scripts/test-publish-draft.mjs`.
 
 ## 0.30.0 · 2026-12-15
 
