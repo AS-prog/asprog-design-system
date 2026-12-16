@@ -14,7 +14,8 @@ Los 45 tipos de [diagram-design](https://github.com/cathrynlavery/diagram-design
 2. [references/types.md](references/types.md): la tabla de los 45 tipos. Elige uno y **carga su `type-*.md`** antes de dibujar.
 3. Si el diagrama cuenta un comportamiento (cola, cuello de botella, frontera de confianza, ciclo de vida, trazas de política), primero [references/semantic-patterns.md](references/semantic-patterns.md) y elige un patrón; después el tipo que mejor lo dispone.
 4. [references/primitives-core.md](references/primitives-core.md) (marcado de nodos, etiquetas, leyenda y las seis reglas de conectores) y [references/layout-budget.md](references/layout-budget.md) (rejilla de 4 px y presupuesto por tipo). [references/primitive-annotation.md](references/primitive-annotation.md) solo si hace falta una llamada al margen.
-5. [references/output-spec.md](references/output-spec.md): la forma del fragmento, dónde se pega y cómo se comprueba.
+5. El diseño de un lote (bandas por ticket con `data-piece`, y en el cierre la misma figura con estados): [references/pattern-batch-design.md](references/pattern-batch-design.md).
+6. [references/output-spec.md](references/output-spec.md): la forma del fragmento, dónde se pega y cómo se comprueba.
 
 Las referencias de upstream están en inglés y hablan de *coral*, *accent*, *muted*, *Geist*: la tabla de traducción de `style-guide.md` dice qué es cada cosa en Delphos. Sus fragmentos SVG ya vienen traducidos.
 

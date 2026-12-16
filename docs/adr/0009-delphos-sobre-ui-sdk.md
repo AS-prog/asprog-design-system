@@ -35,10 +35,10 @@ flowchart LR
 
 | Paso | Qué | Versión |
 |---|---|---|
-| 1 | Este ADR y la prueba: `system/ui/` con `toggle` y `collapsible`, `ui.css`, `delphos-check` admite `css/ui.css` y la página `examples/ui/` | 0.31.0 |
-| 2 | Tema como preferencia (`js/theme.js`); `ThemeToggle` lo usa. La web andresrsotelo.dev subiría de tag (no se publica mientras rija el acuerdo de beta) | 0.31.0 |
-| 3 | `site.py` y sus plantillas: pliegue de la barra lateral con `<ui-collapsible>` y el tema con `js/theme.js`; controles de la figura de cubos e índice | 0.32.0 |
-| 4 | Catálogo: piel para el resto de componentes que el sistema quiera ofrecer (pestañas, diálogo, menú, aviso…) | 0.33.0 |
+| 1 | Este ADR y la prueba: `system/ui/` con `toggle` y `collapsible`, `ui.css`, `delphos-check` admite `css/ui.css` y la página `examples/ui/` | 0.32.0 |
+| 2 | Tema como preferencia (`js/theme.js`); `ThemeToggle` lo usa. La web andresrsotelo.dev subiría de tag (no se publica mientras rija el acuerdo de beta) | 0.32.0 |
+| 3 | `site.py` y sus plantillas: pliegue de la barra lateral con `<ui-collapsible>` y el tema con `js/theme.js`; controles de la figura de cubos e índice | 0.33.0 |
+| 4 | Catálogo: piel para el resto de componentes que el sistema quiera ofrecer (pestañas, diálogo, menú, aviso…) | 0.34.0 |
 | 5 | compass consume `ui.css` y `@ui-sdk/react` en vez de sus componentes propios | compass |
 
 ## Consecuencias

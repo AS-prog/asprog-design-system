@@ -121,7 +121,7 @@ test('con --apply y página: crear, enlazar al padre, subir el artefacto, y desp
   assert.deepEqual(writes.map((c) => (c[0] === 'api' ? 'parent' : c.slice(0, 3).join(' '))), ['issue create --repo', 'parent', 'issue artifact create']);
   const artifact = writes[2];
   assert.equal(artifact[3], '41');
-  assert.match(artifact[4], /[A-Za-z0-9._-]+\.html$/);
+  assert.match(artifact[4], /\/bug-41-lector-sensores\.html$/);
   assert.equal(artifact[artifact.indexOf('--repo') + 1], 'acme/riego');
   assert.ok(!existsSync(ws.md) && !existsSync(ws.page));
 });
@@ -171,6 +171,46 @@ test('sin padre no se enlaza nada', () => {
   const r = publish(ws, ['--apply']);
   assert.equal(r.code, 0, r.err);
   assert.deepEqual(r.calls.filter(WRITES).map((c) => c[0]), ['issue']);
+});
+
+test('en seco el artefacto se nombra <tipo>-<N>-<tema> sin el número de la carpeta', () => {
+  const ws = workspace({ html: true });
+  const r = publish(ws);
+  assert.equal(r.code, 0, r.err);
+  assert.ok(r.out.includes('artefacto: bug-<N>-lector-sensores.html'), r.out);
+});
+
+test('un ticket sin tema en la carpeta no publica nada y dice qué falta', () => {
+  const ws = workspace({ draft: DRAFT.replace('type: bug', 'type: ticket'), html: true });
+  const bare = join(ws.dir, 'site', 'tecnica', 'ticket');
+  cpSync(join(ws.dir, 'site', 'tecnica', 'lector-sensores'), bare, { recursive: true });
+  rmSync(join(ws.dir, 'site', 'tecnica', 'lector-sensores'), { recursive: true });
+  ws.md = join(bare, 'borrador.md');
+  for (const args of [[], ['--apply']]) {
+    const r = publish(ws, args);
+    assert.notEqual(r.code, 0);
+    assert.deepEqual(r.calls, []);
+    assert.ok(r.err.includes('tema'), r.err);
+  }
+  assert.ok(existsSync(ws.md) && existsSync(join(bare, 'borrador.html')));
+});
+
+test('cualquier tipo sin tema tampoco publica', () => {
+  const ws = workspace({ html: true });
+  const bare = join(ws.dir, 'site', 'tecnica', '12-bug');
+  cpSync(join(ws.dir, 'site', 'tecnica', 'lector-sensores'), bare, { recursive: true });
+  ws.md = join(bare, 'borrador.md');
+  const r = publish(ws);
+  assert.notEqual(r.code, 0);
+  assert.deepEqual(r.calls, []);
+  assert.ok(r.err.includes('necesita tema'), r.err);
+});
+
+test('un ticket con tema se nombra ticket-<N>-<tema>', () => {
+  const ws = workspace({ draft: DRAFT.replace('type: bug', 'type: ticket'), html: true });
+  const r = publish(ws);
+  assert.equal(r.code, 0, r.err);
+  assert.ok(r.out.includes('artefacto: ticket-<N>-lector-sensores.html'), r.out);
 });
 
 let failed = 0;
