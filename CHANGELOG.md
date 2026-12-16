@@ -2,6 +2,19 @@
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y la versión, [SemVer](https://semver.org/lang/es/).
 
+## 0.31.0 · 2026-12-16
+
+### Añadido
+- `change`: plantilla `templates/artifacts/cierre.md` para el cierre de un lote (`cierre-<N>-<tema>.html`), con nueve secciones en orden: ficha, diseño, resultado por ticket, evolución y desviaciones, decisiones, cierre comprobado, lo abierto, lecciones y restos.
+- `change`: plantilla `templates/artifacts/lote.md` para `lote-<N>-<tema>.html`, que abre con «Diseño: qué crea este lote»: figura por bandas, una por ticket, con `data-piece` en cada pieza, tabla de piezas, árbol del repo al terminar y cómo se comprueba.
+- `change`: el cierre gana una novena sección, «Diseño: lo previsto y lo construido», justo después de la ficha: la figura y el árbol del lote sin redibujar, con el estado de cada pieza, la tabla de ajustes numerados y lo que el diseño deja por decidir.
+- `diagram`: patrón `references/pattern-batch-design.md` para la figura por bandas del lote y su versión con estados en el cierre, solo con clases del sistema (`d-solution`, `d-pending-a`, `d-new`, `d-pending-b`; el árbol con `doc-state` y `doc-new`).
+- `change`: regla de nombres de los artefactos de una issue, `<tipo>-<N>-<tema>.html`, con el número del issue que lo lleva y un artefacto por tipo.
+
+### Cambiado
+- `publish-draft` nombra el artefacto `<tipo>-<N>-<tema>.html`: el tipo sale del frontmatter, `<N>` es el issue creado y el tema, la carpeta de `.scratch/` sin su número delante. Antes usaba el nombre de la carpeta tal cual. Se prueba en `scripts/test-publish-draft.mjs`.
+- El tema es obligatorio en todos los artefactos: `publish-draft` no publica nada, ni en seco ni con `--apply`, si la carpeta de `.scratch/` no da tema. Se prueba en `scripts/test-publish-draft.mjs`.
+
 ## 0.30.0 · 2026-12-15
 
 ### Cambiado
