@@ -15,6 +15,26 @@ date: <AAAA-MM-DD>
 |---|---|---|---|---|---|
 | #<N> | <#a #b> | <rama · commit> | <fechas> | <commit> | <#M o —> |
 
+## Diseño: lo previsto y lo construido
+
+<La figura de `lote-<N>.html` sin redibujar: cada pieza con su estado (construido, con ajuste, no construido, añadido) y un marcador numerado por ajuste. Patrón: `diagram`, references/pattern-batch-design.md. Si el lote se partió o se relanzó, aquí va el diseño entero y cada pieza dice qué issue la trajo; el cierre del sucesor solo enlaza a este.>
+
+| # | Previsto | Construido | Por qué | Dónde |
+|---|---|---|---|---|
+| <1> | <lo que decía el lote, o — si es añadido> | <lo que hay en la base> | <motivo> | <#ticket, PR o ADR> |
+
+### Los archivos
+
+<El árbol del lote, marcado contra `git diff --stat <base>..<develop al cerrar>`: ✓ creado · ~ con ajuste · ✕ no creado · + no previsto, con la PR, el ticket o el ajuste a la derecha.>
+
+### Lo que el diseño deja por decidir
+
+<Solo lo que condiciona tickets posteriores; si no hay nada, se quita. Sale de leer lo construido y de pasar la puerta del repo (`make check`): di qué corrió y qué no.>
+
+| Observación | Cuándo | Afecta a |
+|---|---|---|
+| <qué hay que decidir> | <antes del lote X · con #Y · anotar> | <#tickets> |
+
 ## Resultado por ticket
 
 | Ticket | Veredicto | Intentos | PR | Commit en la base | Issue |
