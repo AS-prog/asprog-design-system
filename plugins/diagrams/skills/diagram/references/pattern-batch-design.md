@@ -1,6 +1,6 @@
 # El diseño de un lote, por bandas
 
-Es la figura de «Diseño: qué crea este lote» en `lote-<N>.html` y de «Diseño: lo previsto y lo construido» en `cierre-<N>.html` (skill `change`). Se dibuja una vez, en el lote. El cierre la reutiliza tal cual y solo le pone estados.
+Es la figura de «Diseño: qué crea este lote» en `lote-<N>-<tema>.html` y de «Diseño: lo previsto y lo construido» en `cierre-<N>-<tema>.html` (skill `change`). Se dibuja una vez, en el lote. El cierre la reutiliza tal cual y solo le pone estados.
 
 ## La figura del lote
 
@@ -17,7 +17,7 @@ Es la figura de «Diseño: qué crea este lote» en `lote-<N>.html` y de «Dise�
 
 ## La misma figura en el cierre
 
-Se copia el SVG del `lote-<N>.html` publicado y cada `<g data-piece>` recibe `data-state` y una clase:
+Se copia el SVG del `lote-<N>-<tema>.html` publicado y cada `<g data-piece>` recibe `data-state` y una clase:
 
 | Estado | Clase del grupo | Trazo |
 |---|---|---|

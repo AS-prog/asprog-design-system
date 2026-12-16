@@ -195,6 +195,17 @@ test('un ticket sin tema en la carpeta no publica nada y dice qué falta', () =>
   assert.ok(existsSync(ws.md) && existsSync(join(bare, 'borrador.html')));
 });
 
+test('cualquier tipo sin tema tampoco publica', () => {
+  const ws = workspace({ html: true });
+  const bare = join(ws.dir, 'site', 'tecnica', '12-bug');
+  cpSync(join(ws.dir, 'site', 'tecnica', 'lector-sensores'), bare, { recursive: true });
+  ws.md = join(bare, 'borrador.md');
+  const r = publish(ws);
+  assert.notEqual(r.code, 0);
+  assert.deepEqual(r.calls, []);
+  assert.ok(r.err.includes('necesita tema'), r.err);
+});
+
 test('un ticket con tema se nombra ticket-<N>-<tema>', () => {
   const ws = workspace({ draft: DRAFT.replace('type: bug', 'type: ticket'), html: true });
   const r = publish(ws);

@@ -35,15 +35,15 @@ Hecho cuando cada sub-issue tiene su artefacto al día. Un ticket sin artefacto 
 
 ## Nombres de los artefactos de una issue
 
-Un artefacto se llama `<tipo>-<N>[-<tema>].html`: minúsculas, guiones y sin acentos. `<N>` es el número del issue que lo lleva, nunca el de otro. `<tema>` son de dos a cuatro palabras del título del issue; es obligatorio en `ticket` y `plan`, y opcional en los demás. Los tipos son `plan`, `mapa` (el mapa de lotes, en el issue del plan), `ticket`, `lote` (el lote antes de lanzarse), `cierre` y `retro`, y los de los borradores (`bug`, `enhancement`). Hay un artefacto por tipo y por issue: si cambia, se reemplaza con `gh issue artifact edit … --name` o `--body-file`, no se sube otro. `publish-draft` ya lo nombra así: el tipo sale del frontmatter y el tema, de la carpeta de `.scratch/` sin su número delante; si es un `ticket` o un `plan` y la carpeta no da tema, no publica. Los ficheros que lee una herramienta (`batch-bundle.json`) conservan su nombre.
+Un artefacto se llama `<tipo>-<N>-<tema>.html`: minúsculas, guiones y sin acentos. `<N>` es el número del issue que lo lleva, nunca el de otro. `<tema>` son de dos a cuatro palabras del título del issue; es obligatorio en todos los tipos. Los tipos son `plan`, `mapa` (el mapa de lotes, en el issue del plan), `ticket`, `lote` (el lote antes de lanzarse), `cierre` y `retro`, y los de los borradores (`bug`, `enhancement`). Hay un artefacto por tipo y por issue: si cambia, se reemplaza con `gh issue artifact edit … --name` o `--body-file`, no se sube otro. `publish-draft` ya lo nombra así: el tipo sale del frontmatter y el tema, de la carpeta de `.scratch/` sin su número delante; si la carpeta no da tema, no publica. Los ficheros que lee una herramienta (`batch-bundle.json`) conservan su nombre.
 
 ## El diseño de un lote
 
-`lote-<N>.html` parte de `templates/artifacts/lote.md` y abre con «Diseño: qué crea este lote»: la figura por bandas, una por ticket, con `data-piece` en cada pieza (`diagram`, references/pattern-batch-design.md), la tabla de piezas, el árbol del repo al terminar con el ticket de cada ruta y cómo se sabrá que está bien. El cierre no redibuja: copia esa figura y ese árbol y solo les pone estados.
+`lote-<N>-<tema>.html` parte de `templates/artifacts/lote.md` y abre con «Diseño: qué crea este lote»: la figura por bandas, una por ticket, con `data-piece` en cada pieza (`diagram`, references/pattern-batch-design.md), la tabla de piezas, el árbol del repo al terminar con el ticket de cada ruta y cómo se sabrá que está bien. El cierre no redibuja: copia esa figura y ese árbol y solo les pone estados.
 
 ## El cierre de un lote
 
-Al cerrar un lote, su estado final va en `cierre-<N>.html`, en el mismo issue de lote, enlazado desde un comentario. Parte de `templates/artifacts/cierre.md`, se escribe con `single`, pasa `check` y se sube con `standalone-html`. Lleva nueve secciones en orden: ficha, diseño (lo previsto y lo construido), resultado por ticket, evolución y desviaciones (causa, origen y qué lo cubre), decisiones, cierre comprobado (documentar, comprobar y limpiar, con la orden y su resultado), lo abierto y qué lo desbloquea, lecciones para `retro-batch` y restos. Si un lote se relanza con otro issue, cada issue lleva su cierre y el del sucesor enlaza al del predecesor. Una página fuera de GitHub (un Artifact) es solo borrador: la fuente es el artefacto del issue.
+Al cerrar un lote, su estado final va en `cierre-<N>-<tema>.html`, en el mismo issue de lote, enlazado desde un comentario. Parte de `templates/artifacts/cierre.md`, se escribe con `single`, pasa `check` y se sube con `standalone-html`. Lleva nueve secciones en orden: ficha, diseño (lo previsto y lo construido), resultado por ticket, evolución y desviaciones (causa, origen y qué lo cubre), decisiones, cierre comprobado (documentar, comprobar y limpiar, con la orden y su resultado), lo abierto y qué lo desbloquea, lecciones para `retro-batch` y restos. Si un lote se relanza con otro issue, cada issue lleva su cierre y el del sucesor enlaza al del predecesor. Una página fuera de GitHub (un Artifact) es solo borrador: la fuente es el artefacto del issue.
 
 ## Lista
 
@@ -52,6 +52,6 @@ Al cerrar un lote, su estado final va en `cierre-<N>.html`, en el mismo issue de
 - [ ] La página pasa `delphos-check` y su PNG de `figuras/` está al día.
 - [ ] La PR sigue su plantilla, con cifras reales y `Closes #N` al final.
 - [ ] Cada ticket (sub-issue) tiene su artefacto: un solo fichero con su figura, subido con `gh issue artifact create`.
-- [ ] Un `lote-<N>.html` lleva su diseño por bandas con `data-piece`, y su `cierre-<N>.html` reutiliza esa figura con estados.
-- [ ] Cada artefacto de una issue se llama `<tipo>-<N>[-<tema>].html`, con tema si es `ticket` o `plan`, y hay uno por tipo.
+- [ ] Un `lote-<N>-<tema>.html` lleva su diseño por bandas con `data-piece`, y su `cierre-<N>-<tema>.html` reutiliza esa figura con estados.
+- [ ] Cada artefacto de una issue se llama `<tipo>-<N>-<tema>.html` y hay uno por tipo.
 - [ ] Un borrador se publica con `scripts/publish-draft`, solo por orden de la persona: tiene su issue con texto, etiquetas, padre y artefacto, y ya no está en `.scratch/`.

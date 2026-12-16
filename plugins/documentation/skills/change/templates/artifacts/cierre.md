@@ -17,7 +17,7 @@ date: <AAAA-MM-DD>
 
 ## Diseño: lo previsto y lo construido
 
-<La figura de `lote-<N>.html` sin redibujar: cada pieza con su estado (construido, con ajuste, no construido, añadido) y un marcador numerado por ajuste. Patrón: `diagram`, references/pattern-batch-design.md. Si el lote se partió o se relanzó, aquí va el diseño entero y cada pieza dice qué issue la trajo; el cierre del sucesor solo enlaza a este.>
+<La figura de `lote-<N>-<tema>.html` sin redibujar: cada pieza con su estado (construido, con ajuste, no construido, añadido) y un marcador numerado por ajuste. Patrón: `diagram`, references/pattern-batch-design.md. Si el lote se partió o se relanzó, aquí va el diseño entero y cada pieza dice qué issue la trajo; el cierre del sucesor solo enlaza a este.>
 
 | # | Previsto | Construido | Por qué | Dónde |
 |---|---|---|---|---|

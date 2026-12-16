@@ -83,14 +83,12 @@ function slug(text) {
     .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 }
 
-const NEEDS_TOPIC = ['ticket', 'plan'];
-
 function artifactName(draft, html, issue = '<N>') {
   const type = slug(draft.type) || 'borrador';
   const topic = slug(basename(dirname(resolve(html)))).replace(/^\d+[a-z]?-/, '');
   const suffix = topic && topic !== type && !/^\d+[a-z]?$/.test(topic) ? `-${topic}` : '';
-  if (!suffix && NEEDS_TOPIC.includes(type)) {
-    throw new Stop(`un ${type} necesita tema: la carpeta de ${html} debe llamarse <tema> (p. ej. .scratch/30b-conciliacion/), no ${basename(dirname(resolve(html)))}`);
+  if (!suffix) {
+    throw new Stop(`el artefacto ${type} necesita tema: la carpeta de ${html} debe llamarse <tema> (p. ej. .scratch/30b-conciliacion/), no ${basename(dirname(resolve(html)))}`);
   }
   return `${type}-${issue}${suffix}.html`;
 }
