@@ -121,7 +121,7 @@ test('con --apply y página: crear, enlazar al padre, subir el artefacto, y desp
   assert.deepEqual(writes.map((c) => (c[0] === 'api' ? 'parent' : c.slice(0, 3).join(' '))), ['issue create --repo', 'parent', 'issue artifact create']);
   const artifact = writes[2];
   assert.equal(artifact[3], '41');
-  assert.match(artifact[4], /[A-Za-z0-9._-]+\.html$/);
+  assert.match(artifact[4], /\/bug-41-lector-sensores\.html$/);
   assert.equal(artifact[artifact.indexOf('--repo') + 1], 'acme/riego');
   assert.ok(!existsSync(ws.md) && !existsSync(ws.page));
 });
@@ -171,6 +171,13 @@ test('sin padre no se enlaza nada', () => {
   const r = publish(ws, ['--apply']);
   assert.equal(r.code, 0, r.err);
   assert.deepEqual(r.calls.filter(WRITES).map((c) => c[0]), ['issue']);
+});
+
+test('en seco el artefacto se nombra <tipo>-<N>-<tema> sin el número de la carpeta', () => {
+  const ws = workspace({ html: true });
+  const r = publish(ws);
+  assert.equal(r.code, 0, r.err);
+  assert.ok(r.out.includes('artefacto: bug-<N>-lector-sensores.html'), r.out);
 });
 
 let failed = 0;

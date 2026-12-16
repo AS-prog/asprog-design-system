@@ -2,6 +2,15 @@
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y la versión, [SemVer](https://semver.org/lang/es/).
 
+## 0.31.0 · 2026-12-16
+
+### Añadido
+- `change`: plantilla `templates/artifacts/cierre.md` para el cierre de un lote (`cierre-<N>.html`), con ocho secciones en orden: ficha, resultado por ticket, evolución y desviaciones, decisiones, cierre comprobado, lo abierto, lecciones y restos.
+- `change`: regla de nombres de los artefactos de una issue, `<tipo>-<N>[-<tema>].html`, con el número del issue que lo lleva y un artefacto por tipo.
+
+### Cambiado
+- `publish-draft` nombra el artefacto `<tipo>-<N>-<tema>.html`: el tipo sale del frontmatter, `<N>` es el issue creado y el tema, la carpeta de `.scratch/` sin su número delante. Antes usaba el nombre de la carpeta tal cual. Se prueba en `scripts/test-publish-draft.mjs`.
+
 ## 0.30.0 · 2026-12-15
 
 ### Cambiado

@@ -78,9 +78,16 @@ function gh(args) {
   return result.stdout.trim();
 }
 
-function artifactName(draft, html) {
-  const folder = basename(dirname(resolve(html))).replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^[-.]+|-+$/g, '');
-  return `${folder || draft.type || 'borrador'}.html`;
+function slug(text) {
+  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+function artifactName(draft, html, issue = '<N>') {
+  const type = slug(draft.type) || 'borrador';
+  const topic = slug(basename(dirname(resolve(html)))).replace(/^\d+[a-z]?-/, '');
+  const suffix = topic && topic !== type && !/^\d+[a-z]?$/.test(topic) ? `-${topic}` : '';
+  return `${type}-${issue}${suffix}.html`;
 }
 
 function showPlan(draft, parent, files, html) {
@@ -130,7 +137,7 @@ function main() {
     }
 
     if (html) {
-      const single = join(work, artifactName(draft, html));
+      const single = join(work, artifactName(draft, html, issue));
       const built = spawnSync('node', [STANDALONE, html, single], { stdio: ['ignore', 'ignore', 'inherit'] });
       if (built.status !== 0) throw new Stop(`standalone-html falló con ${html}`);
       gh(['issue', 'artifact', 'create', issue, single, '--repo', draft.repo]);
