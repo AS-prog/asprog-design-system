@@ -201,7 +201,9 @@ export function check(src, { fragment = false, single = isSingle(src), allowHost
 
   const html = tags.find((t) => t[1].toLowerCase() === 'html');
   const isView = !single && tags.some((t) => t[1].toLowerCase() === 'link' && (attr(t[0], 'href') ?? '').endsWith(VIEW_SHEET));
-  const isSlides = !single && tags.some((t) => t[1].toLowerCase() === 'link' && (attr(t[0], 'href') ?? '').endsWith(SLIDES_SHEET));
+  const isSlides = single
+    ? /<main\b[^>]*\bclass\s*=\s*["'][^"']*\bdoc-deck\b/i.test(body)
+    : tags.some((t) => t[1].toLowerCase() === 'link' && (attr(t[0], 'href') ?? '').endsWith(SLIDES_SHEET));
   if (html && !single && attr(html[0], 'data-theme') !== 'auto') fail(5, lineOf(body, html.index), '<html> sin data-theme="auto"');
   const need = isSlides
     ? [
@@ -217,10 +219,27 @@ export function check(src, { fragment = false, single = isSingle(src), allowHost
   ];
   for (const [re, what] of need) if (!re.test(body)) fail(5, 1, `falta ${what} en el esqueleto`);
   const h1s = [...body.matchAll(/<h1\b/gi)];
-  if (h1s.length !== 1) fail(5, h1s[1] ? lineOf(body, h1s[1].index) : 1, `hay ${h1s.length} <h1>; debe haber uno, el título, en header.doc-header`);
-  const articleAt = body.search(/<article\b/i);
-  for (const t of tags) {
-    if (t[1].toLowerCase() === 'img' && (articleAt < 0 || t.index < articleAt)) fail(7, lineOf(body, t.index), '<img> en la barra o la cabecera: sin logo, la marca es texto');
+  if (h1s.length !== 1) fail(5, h1s[1] ? lineOf(body, h1s[1].index) : 1, isSlides ? `hay ${h1s.length} <h1>; debe haber uno, el título de la portada` : `hay ${h1s.length} <h1>; debe haber uno, el título, en header.doc-header`);
+  if (isSlides) {
+    for (const m of body.matchAll(/<header\b[^>]*\bdoc-slide-head\b[^>]*>[\s\S]*?<\/header>/gi)) {
+      for (const img of m[0].matchAll(/<img\b/gi)) fail(7, lineOf(body, m.index + img.index), '<img> en la barra o la cabecera: sin logo, la marca es texto');
+    }
+    for (const m of body.matchAll(/<div\b[^>]*\bclass\s*=\s*["'][^"']*\bdoc-slide-bar\b[^>]*>/gi)) {
+      let depth = 1, pos = m.index + m[0].length;
+      const re = /<\/?div\b[^>]*>/gi;
+      re.lastIndex = pos;
+      let tok;
+      while (depth > 0 && (tok = re.exec(body))) {
+        depth += tok[0][1] === '/' ? -1 : 1;
+        pos = re.lastIndex;
+      }
+      for (const img of body.slice(m.index, pos).matchAll(/<img\b/gi)) fail(7, lineOf(body, m.index + img.index), '<img> en la barra o la cabecera: sin logo, la marca es texto');
+    }
+  } else {
+    const articleAt = body.search(/<article\b/i);
+    for (const t of tags) {
+      if (t[1].toLowerCase() === 'img' && (articleAt < 0 || t.index < articleAt)) fail(7, lineOf(body, t.index), '<img> en la barra o la cabecera: sin logo, la marca es texto');
+    }
   }
 
   const noToc = blank(blank(body, /<nav\b[^>]*doc-toc[\s\S]*?<\/nav>/i), /<nav\b[^>]*lib-nav[\s\S]*?<\/nav>/i);

@@ -45,7 +45,7 @@ Un bloque en isométrico es una tapa y dos caras laterales, cada una con su tono
 | `d-iso-node` | Grupo pulsable: `tabindex="0"`, `role="button"` y `aria-label` | Nodo que se destaca al pulsarlo; dentro, `d-iso-sh` (la sombra) y `d-iso-body` (las caras) |
 | `d-iso-item` | Grupo que se atenúa cuando no es del paso | Conector o traza de una fase, con `data-step` |
 | `d-iso` | El `svg` que contiene el diagrama | Lleva `data-diagram="<nombre>"` si un `.doc-seg` lo gobierna |
-| `is-selected`, `is-dimmed` | Estados del nodo | Los pone el guion de la página o la skill `slides`; el estático no los usa |
+| `is-selected`, `is-dimmed` | Estados del nodo | Los pone `js/deck.js` (o el guion de la página); el diagrama estático no los usa |
 
 Estados: un nodo se marca con `d-iso-node` (no es un `g` normal), y el estado del bloque lo dicen el tono de la cara `d-iso-*-<estado>` y su arista, nunca solo el color: la etiqueta `d-iso-lbl-t` lo nombra.
 

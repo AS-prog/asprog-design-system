@@ -299,7 +299,6 @@ html { scrollbar-color: var(--rule) transparent; caret-color: var(--accent); }
 body {
   margin: 0;
   background: var(--ground);
-  
   background-image: radial-gradient(circle, var(--grid) 1px, transparent 2px);
   background-size: var(--unit) var(--unit);
   background-position: calc(50% - var(--unit) / 2) calc(var(--unit) / -2);
@@ -342,23 +341,20 @@ figcaption strong { color: var(--ink); font-weight: 600; }
 .d-line { stroke: currentColor; stroke-width: var(--diagram-stroke); fill: none; }
 .d-dash { stroke: currentColor; stroke-width: var(--diagram-stroke); fill: none; stroke-dasharray: 4 4; opacity: .7; }
 .d-t    { fill: currentColor; font-family: var(--f-body); font-size: 13px; }
-
 .d-solution  { color: var(--solution); }
 .d-pending-a { color: var(--pending-a); }
 .d-pending-b { color: var(--pending-b); }
-
 .d-new { color: var(--proposal); }
 .d-tm   { fill: currentColor; font-family: var(--f-mono); font-size: 12.5px; }
-.d-sm   { fill: currentColor; font-family: var(--f-body); font-size: 12.5px; } 
+.d-sm   { fill: currentColor; font-family: var(--f-body); font-size: 12.5px; }
 .d-mid  { text-anchor: middle; }
 .d-end  { text-anchor: end; }
-
-.d-bar  { fill: currentColor; }                        
-.d-mask { fill: var(--ground); }                       
-.d-wash-1 { fill: currentColor; fill-opacity: .08; }   
-.d-wash-2 { fill: currentColor; fill-opacity: .2; }    
-.d-wash-3 { fill: currentColor; fill-opacity: .4; }    
-.d-wash-4 { fill: currentColor; fill-opacity: .65; }   
+.d-bar  { fill: currentColor; }
+.d-mask { fill: var(--ground); }
+.d-wash-1 { fill: currentColor; fill-opacity: .08; }
+.d-wash-2 { fill: currentColor; fill-opacity: .2; }
+.d-wash-3 { fill: currentColor; fill-opacity: .4; }
+.d-wash-4 { fill: currentColor; fill-opacity: .65; }
 .g-stop { color: var(--stop); }
 .g-warn { color: var(--warn); }
 .g-ok   { color: var(--ok); }
@@ -419,7 +415,6 @@ figcaption strong { color: var(--ink); font-weight: 600; }
 
 pre { margin: var(--s-3) 0 0; overflow-x: auto; font-family: var(--f-mono); font-size: var(--t-1); line-height: var(--lh-12); background: var(--ground); border-radius: var(--r-1); padding: var(--s-4); color: var(--ink); }
 code { font-family: var(--f-mono); font-size: .875em; }
-
 .hl-k { color: var(--accent); }
 .hl-s { color: var(--ok); }
 .hl-n { color: var(--stop); font-weight: 500; }
@@ -447,6 +442,8 @@ code { font-family: var(--f-mono); font-size: .875em; }
   pre { white-space: pre-wrap; overflow: visible; }
   pre, figure, blockquote { break-inside: avoid; }
   h1, h2, h3 { break-after: avoid; }
+  .d-iso-node, .d-iso-item { opacity: 1 !important; }
+  .d-iso-node .d-iso-body { transform: none !important; }
 }
 
 .doc {
@@ -841,15 +838,13 @@ body.is-list .doc-deck-frame { inline-size: 100%; aspect-ratio: var(--slide-rati
 body.is-list .doc-notes { display: none !important; }
 body.is-list .doc-hud { position: fixed; left: 0; right: 0; bottom: 0; }
 
-@page { size: 1920px 1080px; margin: 0; }
+@page delphos-slide { size: 1920px 1080px; margin: 0; }
 @media print {
-  html, body { width: var(--slide-width) !important; height: auto !important; margin: 0 !important; padding: 0 !important; background: var(--ground) !important; overflow: visible !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-  .doc-hud, .doc-notes, .doc-deck-index { display: none !important; }
-  .d-iso-node, .d-iso-item { opacity: 1 !important; }
-  .d-iso-node .d-iso-body { transform: none !important; }
-  .doc-deck-workspace, .doc-deck { display: block !important; padding: 0 !important; margin: 0 !important; max-width: none !important; overflow: visible !important; }
-  .doc-deck-slot { display: block !important; width: var(--slide-width) !important; height: var(--slide-height) !important; margin: 0 !important; padding: 0 !important; break-after: page !important; break-inside: avoid !important; overflow: hidden !important; }
-  .doc-deck-slot:last-child { break-after: auto !important; }
-  .doc-deck-frame { inline-size: var(--slide-width) !important; block-size: var(--slide-height) !important; border: none !important; margin: 0 !important; }
-  .doc-deck-stage { transform: none !important; }
+  html:has(body.is-deck), body.is-deck { page: delphos-slide; width: var(--slide-width) !important; height: auto !important; margin: 0 !important; padding: 0 !important; background: var(--ground) !important; overflow: visible !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  body.is-deck .doc-hud, body.is-deck .doc-notes, body.is-deck .doc-deck-index { display: none !important; }
+  body.is-deck .doc-deck-workspace, body.is-deck .doc-deck { display: block !important; padding: 0 !important; margin: 0 !important; max-width: none !important; overflow: visible !important; }
+  body.is-deck .doc-deck-slot { display: block !important; width: var(--slide-width) !important; height: var(--slide-height) !important; margin: 0 !important; padding: 0 !important; break-after: page !important; break-inside: avoid !important; overflow: hidden !important; }
+  body.is-deck .doc-deck-slot:last-child { break-after: auto !important; }
+  body.is-deck .doc-deck-frame { inline-size: var(--slide-width) !important; block-size: var(--slide-height) !important; border: none !important; margin: 0 !important; }
+  body.is-deck .doc-deck-stage { transform: none !important; }
 }

@@ -107,7 +107,9 @@
 
   function toggleTheme() {
     var root = document.documentElement;
-    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    var currentTheme = root.getAttribute('data-theme');
+    var isDark = currentTheme === 'dark' || (currentTheme !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var next = isDark ? 'light' : 'dark';
     root.setAttribute('data-theme', next);
     try { localStorage.setItem('tema', next); } catch (e) {}
   }
@@ -171,7 +173,7 @@
   if (btnNext) btnNext.addEventListener('click', function () { show(current + 1); });
   if (btnNotes) btnNotes.addEventListener('click', toggleNotes);
   if (btnList) btnList.addEventListener('click', toggleList);
-  if (btnIndex) btnIndex.addEventListener('click', function () { setIndex(!index.classList.contains('is-open')); });
+  if (btnIndex && index) btnIndex.addEventListener('click', function () { setIndex(!index.classList.contains('is-open')); });
   if (btnTheme) btnTheme.addEventListener('click', toggleTheme);
   if (btnFull) btnFull.addEventListener('click', toggleFullscreen);
   if (btnPrint) btnPrint.addEventListener('click', function () { window.print(); });
@@ -189,13 +191,22 @@
     });
   });
 
+  function isEditable(el) {
+    return !!(el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)));
+  }
+
+  function isActivatable(el) {
+    return !!(el && el.closest && el.closest('button, a[href], [role="button"], summary'));
+  }
+
   document.addEventListener('keydown', function (event) {
-    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || isEditable(event.target)) return;
     if (index && index.classList.contains('is-open')) {
       if (event.key === 'Escape' || event.key === 'g' || event.key === 'G') { event.preventDefault(); setIndex(false); }
       return;
     }
     var key = event.key;
+    if (key === ' ' && isActivatable(event.target)) return;
     if (key === 'ArrowRight' || key === 'PageDown' || key === ' ' || key === 'j' || key === 'J') {
       if (!isList()) { event.preventDefault(); show(current + 1); }
     } else if (key === 'ArrowLeft' || key === 'PageUp' || key === 'k' || key === 'K') {
