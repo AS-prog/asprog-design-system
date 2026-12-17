@@ -15,6 +15,7 @@ La identidad es **Delphos** sobre **Cobalt Grid**: papel crema, una sola tinta (
 `<sistema>` es la copia fijada del proyecto, `docs/design-system/vX.Y/`, con ruta relativa a la página. La pone `site.py vendor` y la calcula `site.py new`.
 
 - Una **vista generada** (tablero, panel) añade `css/view.css` en cuarto lugar y usa `.view` en lugar de `.doc`.
+- Unas **diapositivas** (una presentación de 1920 × 1080) añaden `css/slides.css` en cuarto lugar y usan `main.doc-deck` en lugar de `.doc`; el guion que las pasa es `js/deck.js` (ver §6).
 - Una página de un **sitio** lleva al final `css/library.css`, entre `<!-- site:css -->` y `<!-- /site:css -->`. No se escribe a mano: la pone `site.py build`.
 - Nada más. Ninguna página pide nada a un tercero: ni fuentes de Google, ni CDN, ni iconos. La única excepción es un Artifact de un solo fichero (skill `single`), que toma las fuentes de Google Fonts porque su visor no deja cargar otras.
 - Subir de versión es un cambio propio: `site.py vendor` deja la nueva al lado y las páginas se mueven cuando alguien las regenera.
@@ -32,6 +33,7 @@ La identidad es **Delphos** sobre **Cobalt Grid**: papel crema, una sola tinta (
 ```
 
 - `data-theme="auto"`: la página sigue al sistema; el botón escribe `light` o `dark` y lo recuerda en `localStorage` (`tema`).
+- Unas diapositivas no llevan `.doc`: llevan `main.doc-deck` con un `div.doc-deck-slot` › `div.doc-deck-frame` › `div.doc-deck-stage` › `section.doc-slide` por lámina, más `aside.doc-notes`, `nav.doc-hud` y `div.doc-deck-index`. El detalle está en `examples/slides/diapositivas.html`.
 - `title` y `meta[name=description]` salen del título y la entrada del `.md`.
 - `dl.doc-meta` lleva un `div` por fila (`dt` + `dd`): fecha, estado, fichas, código, diseño, según el tipo.
 
@@ -71,3 +73,25 @@ Todo lo demás que produce un conversor (párrafos, listas, `hr`, `details`, `kb
 
 - El código va en inglés y los comentarios en español: carpetas y ficheros del sistema, clases, tokens, variables. En español, todo texto visible de una página.
 - Clases nuevas, en inglés y en `system/css/`: `doc-` para el esqueleto, `lib-` para el sitio, `hl-` para el resaltado, `d-` para los diagramas. Una clase con esos prefijos que no esté en las hojas es un invento y `delphos-check` la rechaza.
+
+## 6. Diapositivas
+
+Una presentación es una página aparte: enlaza `css/slides.css` detrás de `document.css` y suma `js/deck.js`. El ejemplo entero, con tres láminas, está en `examples/slides/diapositivas.html`.
+
+```
+<body class="is-deck">
+  .doc-deck-workspace
+    main.doc-deck                      la mesa: centra y escala la lámina
+      .doc-deck-slot
+        .doc-deck-frame
+          .doc-deck-stage              1920 × 1080, se escala con un transform
+            section.doc-slide          una lámina
+    aside.doc-notes                    notas del orador (una .doc-notes-slide por lámina)
+  nav.doc-hud                          controles
+  .doc-deck-index                      índice
+```
+
+- **La lámina** va en px del escenario, con la familia `slide` de tokens: `doc-slide-bar` (marca, tiempo, pista de `.doc-slide-pip`), `doc-slide-head` (`h2` y `.doc-slide-lede`), `doc-slide-body` (la figura o las piezas), `doc-slide-facts` (`doc-slide-fact` con `-k`, `-v` y `-d`) y `doc-slide-foot` (con `.doc-slide-num`).
+- **La portada** es `doc-slide-cover`: la misma lámina invertida, con `doc-slide-cover-main` y su `h1`. Es el único `h1` de la página; las demás láminas llevan `h2`.
+- **El guion** (`js/deck.js`) necesita que cada `section.doc-slide` declare `data-title` y `data-duration`, que los botones del HUD lleven `data-act` (`prev`, `next`, `notes`, `list`, `index`, `theme`, `full`, `print`) y que las tarjetas del índice lleven `data-jump`.
+- **Prismas isométricos**: un bloque es una tapa y dos caras laterales con su sombra (`d-iso-top-*`, `d-iso-left-*`, `d-iso-right-*`, `d-iso-edge`, `d-iso-shadow`). Un `.d-iso-node` se sube y se atenúa al pulsarlo; si el diagrama lleva `data-diagram="<nombre>"`, un `.doc-seg` con `data-ctrl="<nombre>"` cambia el estado por `data-val` contra `data-id` y `data-group` de los nodos, y `data-step` de los `.d-iso-item`.

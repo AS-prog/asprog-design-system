@@ -85,6 +85,43 @@ try {
   r = check(art);
   assert.equal(r.status, 0, `el artefacto pasa delphos-check:\n${r.stderr}`);
 
+  const standalone = readFileSync(join(ROOT, 'system', 'standalone.css'), 'utf8');
+  assert.doesNotMatch(standalone, /@page\s*\{/, 'standalone.css no fija un @page global que rompa la impresión de documentos');
+  assert.match(standalone, /@page\s+delphos-slide\s*\{/, 'standalone.css nombra el @page de las diapositivas');
+
+  const styleBlock = page.match(/<!-- single:style[\s\S]*?<!-- \/single:style -->/)[0];
+  const deckSingle = `<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Presentación en un solo fichero</title>
+    <meta name="description" content="Prueba de diapositivas en un solo fichero." />
+    ${styleBlock}
+  </head>
+  <body class="is-deck">
+    <main class="doc-deck">
+      <section class="doc-slide doc-slide-cover">
+        <div class="doc-slide-bar"><span class="doc-slide-brand">Riego</span></div>
+        <div class="doc-slide-cover-main"><h1>Portada</h1></div>
+      </section>
+      <section class="doc-slide">
+        <div class="doc-slide-bar"><span class="doc-slide-brand">01</span></div>
+        <header class="doc-slide-head"><h2>Cuerpo sin id</h2></header>
+        <div class="doc-slide-body"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Esquema" /></div>
+      </section>
+    </main>
+  </body>
+</html>
+`;
+  const deckFile = join(tmp, 'deck.html');
+  writeFileSync(deckFile, deckSingle);
+  r = check(deckFile);
+  assert.equal(r.status, 0, `unas diapositivas en un solo fichero pasan delphos-check:\n${r.stderr}`);
+  r = check(deckFile, '--single');
+  assert.equal(r.status, 0, `y también con --single:\n${r.stderr}`);
+  bad('deck-logo-bar.html', deckSingle.replace('<span class="doc-slide-brand">Riego</span>', '<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Logo" />'), 7);
+  bad('deck-logo-head.html', deckSingle.replace('<h2>Cuerpo sin id</h2>', '<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Logo" /><h2>Cuerpo sin id</h2>'), 7);
+
   for (const f of readdirSync(EXAMPLES).filter((n) => n.endsWith('.html'))) {
     const copy = join(tmp, `example-${f}`);
     const before = readFileSync(join(EXAMPLES, f), 'utf8');
