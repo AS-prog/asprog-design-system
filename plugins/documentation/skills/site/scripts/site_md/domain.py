@@ -2,11 +2,11 @@
 from __future__ import annotations
 
 import posixpath
+import re
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Dict, List, Optional
 
-# Los tipos de página de la skill `site` (los mismos que en site.toml de site.py).
 TYPES = ("cómo funciona", "implementación", "diseño", "historia", "método", "guía", "generada")
 REQUIRED = ("title", "lede", "date")
 
@@ -28,8 +28,17 @@ def html_path(source: str) -> str:
     return source[len("content/"):-len(".md")] + ".html"
 
 
+CDN_SYSTEM = "https://cdn.jsdelivr.net/gh/AS-prog/asprog-design-system@v{version}/system"
+
+
+def is_url(target: str) -> bool:
+    return bool(re.match(r"https?://", target))
+
+
 def rel(target: str, page: str) -> str:
-    """Path of target seen from page, both relative to the site root."""
+    """Path of target seen from page, both relative to the site root. A URL stays as it is."""
+    if is_url(target):
+        return target
     return posixpath.relpath(target, posixpath.dirname(page) or ".")
 
 
@@ -94,7 +103,7 @@ class SiteMap:
             entries = [_parse_entry(p, seen) for p in s.get("page", [])]
             sections.append(Section(s["title"], entries, bool(s.get("fold"))))
         name = project.get("name", "Site")
-        return cls(name, project.get("brand", name), project.get("system", "design-system"),
+        return cls(name, project.get("brand", name), project.get("system", ""),
                    project.get("home", "home.md"), sections)
 
     def entries(self) -> List[Entry]:
