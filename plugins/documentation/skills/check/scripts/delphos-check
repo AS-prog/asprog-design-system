@@ -183,6 +183,8 @@ export function check(src, { fragment = false, single = isSingle(src), allowHost
   if (single && /<article\b[^>]*\bdoc-prose\b/i.test(body) && !/<figure\b|<svg\b/i.test(body)) fail(10, 1, 'un documento de un solo fichero explica con al menos una figura (figure.figwrap con su svg); el texto la apoya');
 
   if (single) {
+    if (!/^\s*<!doctype html>/i.test(src)) fail(5, 1, 'un solo fichero empieza por <!doctype html>: también un Artifact lleva su documento entero');
+    for (const tag of ['html', 'head', 'body']) if (!tags.some((t) => t[1].toLowerCase() === tag)) fail(5, 1, `un solo fichero lleva <${tag}>: también un Artifact`);
     for (const t of tags) if (t[1].toLowerCase() === 'link' && /stylesheet/i.test(attr(t[0], 'rel') ?? '')) fail(4, lineOf(body, t.index), `<link rel="stylesheet"> fuera del bloque single:style: un solo fichero no enlaza hojas`);
   } else {
     const sheets = tags.filter((t) => t[1].toLowerCase() === 'link' && /stylesheet/i.test(attr(t[0], 'rel') ?? '')).map((t) => ({ href: attr(t[0], 'href') ?? '', line: lineOf(body, t.index) }));

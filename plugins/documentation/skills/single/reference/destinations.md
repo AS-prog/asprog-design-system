@@ -4,7 +4,7 @@ Qué cambia según dónde acaba la página. El esqueleto, las clases y los diagr
 
 | Destino | `--target` | Fuentes | Qué lleva | Límite |
 |---|---|---|---|---|
-| Artifact de claude.ai | `artifact` | `google` | Sin `<!doctype>`, `<html>`, `<head>` ni `<body>` propios: el visor pone el documento. Sí lleva `<title>` y `meta[name=description]` | 16 MB |
+| Artifact de claude.ai | `artifact` | `google` | El documento entero, con `<!doctype html>`, `<html>`, `<head>` y `<body>`: el servidor de artefactos lo exige. Lleva `<title>` y `meta[name=description]` | 16 MB |
 | Artefacto de una issue de GitHub | `file` | `embed` | El documento completo | El de GitHub para artefactos |
 | Fichero suelto o enlace | `file` | `embed` | El documento completo. Se abre con doble clic y sin red | Ninguno práctico |
 | Adjunto de correo | `file` | `embed` | El documento completo | El del correo, a menudo 10 a 25 MB |
