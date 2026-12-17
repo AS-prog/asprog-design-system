@@ -26,7 +26,7 @@ Una página con el bloque `<!-- single:style … -->` (skill `single`) se revisa
 | 2 | Además, falla `var()` en un atributo de color (`fill="var(--ink)"`): muchos navegadores no lo resuelven. El color va con una clase `.d-*` |
 | 3 | Fuera del bloque, ningún host: ni jsDelivr ni Google. Tampoco `<script src>` ni rutas relativas en `<link>`, `<img>`, `<source>` o `<iframe>`: lo que haga falta va como `data:` URI |
 | 4 | Ningún `<link rel="stylesheet">` fuera del bloque |
-| 5 | El mismo esqueleto, sin exigir `<html data-theme="auto">`. En un Artifact no hay `<html>` y se revisa igual |
+| 5 | El mismo esqueleto, sin exigir `<html data-theme="auto">`. Empieza por `<!doctype html>` y lleva `<html>`, `<head>` y `<body>`, también en un Artifact |
 
 Los contrastes salen de los tokens, que `npm test` mide en claro y en oscuro. El `sha256` asegura que el bloque es el que generan esos tokens.
 
