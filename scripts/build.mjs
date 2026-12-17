@@ -11,7 +11,7 @@ const SYSTEM = join(ROOT, 'system');
 const PLUGIN = join(ROOT, 'plugins', 'documentation');
 
 export const SHIPPED = ['tokens.css', 'standalone.css', 'css', 'js', 'ui', 'fonts'];
-export const STANDALONE_SHEETS = ['css/base.css', 'css/document.css', 'css/single.css'];
+export const STANDALONE_SHEETS = ['css/base.css', 'css/document.css', 'css/single.css', 'css/slides.css'];
 
 const WATCHED = /^(doc-|d-|hl-|g-|lib-|notice)/;
 

@@ -10,6 +10,7 @@ const ALLOWED_HOSTS = new Set();
 const SHEETS = ['tokens.css', 'css/base.css', 'css/document.css'];
 const VIEW_SHEET = 'css/view.css';
 const LIBRARY_SHEET = 'css/library.css';
+const SLIDES_SHEET = 'css/slides.css';
 const UI_SHEET = 'css/ui.css';
 const COLOR_ATTRS = ['fill', 'stroke', 'color', 'stop-color', 'flood-color', 'lighting-color', 'bgcolor'];
 const COLOR_OK = new Set(['currentcolor', 'none', 'inherit', 'transparent', '']);
@@ -190,8 +191,9 @@ export function check(src, { fragment = false, single = isSingle(src), allowHost
     const sheets = tags.filter((t) => t[1].toLowerCase() === 'link' && /stylesheet/i.test(attr(t[0], 'rel') ?? '')).map((t) => ({ href: attr(t[0], 'href') ?? '', line: lineOf(body, t.index) }));
     const isView = sheets.some((l) => l.href.endsWith(VIEW_SHEET));
     const isLibrary = sheets.some((l) => l.href.endsWith(LIBRARY_SHEET));
+    const isSlides = sheets.some((l) => l.href.endsWith(SLIDES_SHEET));
     const isUi = sheets.some((l) => l.href.endsWith(UI_SHEET));
-    const wanted = [...SHEETS, ...(isView ? [VIEW_SHEET] : []), ...(isLibrary ? [LIBRARY_SHEET] : []), ...(isUi ? [UI_SHEET] : [])];
+    const wanted = [...SHEETS, ...(isSlides ? [SLIDES_SHEET] : []), ...(isView ? [VIEW_SHEET] : []), ...(isLibrary ? [LIBRARY_SHEET] : []), ...(isUi ? [UI_SHEET] : [])];
     const expected = wanted.map((s) => sheets.find((l) => l.href.endsWith(s)));
     if (sheets.length !== wanted.length || expected.some((e, i) => !e || sheets[i] !== e)) {
       fail(4, sheets[0]?.line ?? 1, `hojas: se esperan exactamente ${wanted.join(', ')} en ese orden; hay ${sheets.map((l) => l.href).join(', ') || 'ninguna'}`);
@@ -201,8 +203,16 @@ export function check(src, { fragment = false, single = isSingle(src), allowHost
 
   const html = tags.find((t) => t[1].toLowerCase() === 'html');
   const isView = !single && tags.some((t) => t[1].toLowerCase() === 'link' && (attr(t[0], 'href') ?? '').endsWith(VIEW_SHEET));
+  const isSlides = single
+    ? /<main\b[^>]*\bclass\s*=\s*["'][^"']*\bdoc-deck\b/i.test(body)
+    : tags.some((t) => t[1].toLowerCase() === 'link' && (attr(t[0], 'href') ?? '').endsWith(SLIDES_SHEET));
   if (html && !single && attr(html[0], 'data-theme') !== 'auto') fail(5, lineOf(body, html.index), '<html> sin data-theme="auto"');
-  const need = [
+  const need = isSlides
+    ? [
+        [/<main\b[^>]*\bclass\s*=\s*["'][^"']*\bdoc-deck\b/i, 'main.doc-deck'],
+        [/<section\b[^>]*\bclass\s*=\s*["'][^"']*\bdoc-slide\b/i, 'section.doc-slide'],
+      ]
+    : [
     isView ? [/<div\b[^>]*\bclass\s*=\s*["'][^"']*\bview\b/i, 'div.view'] : [/<div\b[^>]*\bclass\s*=\s*["'][^"']*\bdoc\b/i, 'div.doc'],
     [/<header\b[^>]*\bclass\s*=\s*["'][^"']*\bdoc-bar\b/i, 'header.doc-bar'],
     [/<header\b[^>]*\bclass\s*=\s*["'][^"']*\bdoc-header\b/i, 'header.doc-header'],
@@ -211,17 +221,34 @@ export function check(src, { fragment = false, single = isSingle(src), allowHost
   ];
   for (const [re, what] of need) if (!re.test(body)) fail(5, 1, `falta ${what} en el esqueleto`);
   const h1s = [...body.matchAll(/<h1\b/gi)];
-  if (h1s.length !== 1) fail(5, h1s[1] ? lineOf(body, h1s[1].index) : 1, `hay ${h1s.length} <h1>; debe haber uno, el título, en header.doc-header`);
-  const articleAt = body.search(/<article\b/i);
-  for (const t of tags) {
-    if (t[1].toLowerCase() === 'img' && (articleAt < 0 || t.index < articleAt)) fail(7, lineOf(body, t.index), '<img> en la barra o la cabecera: sin logo, la marca es texto');
+  if (h1s.length !== 1) fail(5, h1s[1] ? lineOf(body, h1s[1].index) : 1, isSlides ? `hay ${h1s.length} <h1>; debe haber uno, el título de la portada` : `hay ${h1s.length} <h1>; debe haber uno, el título, en header.doc-header`);
+  if (isSlides) {
+    for (const m of body.matchAll(/<header\b[^>]*\bdoc-slide-head\b[^>]*>[\s\S]*?<\/header>/gi)) {
+      for (const img of m[0].matchAll(/<img\b/gi)) fail(7, lineOf(body, m.index + img.index), '<img> en la barra o la cabecera: sin logo, la marca es texto');
+    }
+    for (const m of body.matchAll(/<div\b[^>]*\bclass\s*=\s*["'][^"']*\bdoc-slide-bar\b[^>]*>/gi)) {
+      let depth = 1, pos = m.index + m[0].length;
+      const re = /<\/?div\b[^>]*>/gi;
+      re.lastIndex = pos;
+      let tok;
+      while (depth > 0 && (tok = re.exec(body))) {
+        depth += tok[0][1] === '/' ? -1 : 1;
+        pos = re.lastIndex;
+      }
+      for (const img of body.slice(m.index, pos).matchAll(/<img\b/gi)) fail(7, lineOf(body, m.index + img.index), '<img> en la barra o la cabecera: sin logo, la marca es texto');
+    }
+  } else {
+    const articleAt = body.search(/<article\b/i);
+    for (const t of tags) {
+      if (t[1].toLowerCase() === 'img' && (articleAt < 0 || t.index < articleAt)) fail(7, lineOf(body, t.index), '<img> en la barra o la cabecera: sin logo, la marca es texto');
+    }
   }
 
   const noToc = blank(blank(body, /<nav\b[^>]*doc-toc[\s\S]*?<\/nav>/i), /<nav\b[^>]*lib-nav[\s\S]*?<\/nav>/i);
   const h2s = [...noToc.matchAll(/<h2\b[^>]*>/gi)];
   const hasToc = /<nav\b[^>]*doc-toc/i.test(body);
   if (hasToc && h2s.length < 4) fail(6, lineOf(body, body.search(/<nav\b[^>]*doc-toc/i)), `nav.doc-toc con ${h2s.length} h2: el índice solo va con cuatro o más`);
-  if (!isView) for (const h of h2s) if (attr(h[0], 'id') == null) fail(6, lineOf(noToc, h.index), '<h2> sin id');
+  if (!isView && !isSlides) for (const h of h2s) if (attr(h[0], 'id') == null) fail(6, lineOf(noToc, h.index), '<h2> sin id');
 
   const title = body.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
   if (!title || !title[1].trim() || /\{\{/.test(title[1])) fail(9, title ? lineOf(body, title.index) : 1, '<title> vacío o sin rellenar');
@@ -239,7 +266,7 @@ function report(file, errors) {
   for (const e of errors) console.error(`  ${file}:${e.line}: regla ${e.rule}: ${e.msg}`);
 }
 
-function isLibraryHtml(src) { return /\bdoc-prose\b|\bfigwrap\b|class="view"|\blib-nav\b/.test(src); }
+function isLibraryHtml(src) { return /\bdoc-prose\b|\bfigwrap\b|class="view"|\blib-nav\b|\bdoc-deck\b/.test(src); }
 
 async function main() {
   const argv = process.argv.slice(2);
