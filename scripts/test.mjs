@@ -93,7 +93,7 @@ catch { errors.push('las pruebas de un solo fichero fallan: node scripts/test-si
     writeFileSync(toml, /^system\s*=/m.test(text) ? text.replace(/^system\s*=.*$/m, `system = "${CDN}"`) : text.replace(/^\[project\]$/m, `[project]\nsystem = "${CDN}"`));
     const site = (...a) => execFileSync('uv', ['run', '--quiet', '--no-project', '--with', 'markdown', 'python', join(PLUGIN, 'skills', 'site', 'scripts', 'site.py'), ...a, '--root', tmp], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
     site('vendor');
-    if (files(tmp).some((f) => f.includes('design-system'))) errors.push('site.py vendor con system como URL ha copiado el sistema');
+    if (files(tmp).some((f) => relative(tmp, f).includes('design-system'))) errors.push('site.py vendor con system como URL ha copiado el sistema');
     site('build');
     site('new', 'document', 'registro/prueba/nueva.html', '--title', 'Nueva');
     const mapped = files(tmp, (f) => f.endsWith('.html'));
