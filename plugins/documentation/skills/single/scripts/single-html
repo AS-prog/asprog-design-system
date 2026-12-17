@@ -65,20 +65,12 @@ export function refresh(html, fonts) {
   return html.replace(BLOCK, `${m[1]}${styleBlock(chosen, m[1])}`);
 }
 
-export function toArtifact(html) {
-  return html
-    .split('\n')
-    .filter((line) => !/^\s*(<!doctype html>|<\/?html\b[^>]*>|<\/?head>|<\/?body>|<meta charset=[^>]*>|<meta name="viewport"[^>]*>)\s*$/i.test(line))
-    .join('\n')
-    .replace(/^\s*\n/, '');
-}
-
 export function create({ title, target = 'file', fonts }) {
   if (!TARGETS.includes(target)) fail(`destino «${target}»: usa ${TARGETS.join(' o ')}`);
   let html = readFileSync(TEMPLATE, 'utf8');
   if (title) html = html.replaceAll('{{title}}', title);
   html = refresh(html, fonts ?? DEFAULT_FONTS[target]);
-  return target === 'artifact' ? toArtifact(html) : html;
+  return html;
 }
 
 function args(argv) {

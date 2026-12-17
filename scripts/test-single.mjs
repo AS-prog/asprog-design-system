@@ -64,6 +64,7 @@ try {
   bad('edited-style.html', page.replace('--ink: #1f2be0;', '--ink: #000000;'), 1);
   bad('no-figure.html', page.replace(/<figure\b[\s\S]*?<\/figure>/g, ''), 10);
   bad('out-of-box.html', page.replace('<rect class="d-box" x="1" y="1" width="8" height="8"/>', '<rect class="d-box" x="1" y="1" width="20" height="8"/>'), 11);
+  bad('no-doctype.html', page.replace(/^<!doctype html>\n/i, ''), 5);
   bad('two-blocks.html', page.replace('</head>', '<!-- single:style v0 fonts=embed sha256=0 --><!-- /single:style -->\n</head>'), 1);
 
   const plain = join(tmp, 'plain.html');
@@ -76,7 +77,8 @@ try {
   assert.equal(r.status, 0, r.stderr);
   const artifact = fill(readFileSync(art, 'utf8'));
   writeFileSync(art, artifact);
-  assert.doesNotMatch(artifact, /<!doctype|<html\b|<\/?body\b|<\/?head\b|<meta charset/i, 'un artefacto no lleva su propio documento');
+  assert.match(artifact, /^<!doctype html>/i, 'un artefacto empieza por <!doctype html>');
+  for (const tag of [/<html\b/i, /<head>/i, /<body\b/i]) assert.match(artifact, tag, 'un artefacto lleva su documento entero');
   assert.match(artifact, /<title>Informe de riego<\/title>/, 'un artefacto lleva su <title>');
   assert.match(artifact, /fonts=google/, 'un artefacto toma las fuentes de Google por defecto');
   assert.match(artifact, /setAttribute\('data-theme', t === 'dark' \? 'dark' : 'light'\)/, 'un artefacto arranca en tema claro salvo que la persona eligiera el oscuro');

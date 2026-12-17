@@ -2,6 +2,12 @@
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y la versión, [SemVer](https://semver.org/lang/es/).
 
+## 0.31.1 · 2026-12-17
+
+### Corregido
+- `single-html new --target artifact` conserva el documento entero (`<!doctype html>`, `<html>`, `<head>` y `<body>`); solo cambian las fuentes, que salen de Google. El servidor de artefactos de claude.ai exige el doctype, y antes había que envolver la página a mano (#65). Se prueba en `scripts/test-single.mjs`.
+- `delphos-check`: un solo fichero sin `<!doctype html>`, `<html>`, `<head>` o `<body>` falla con la regla 5, también un Artifact. `rules.md` y `single/reference/destinations.md` lo dicen.
+
 ## 0.31.0 · 2026-12-16
 
 ### Añadido
