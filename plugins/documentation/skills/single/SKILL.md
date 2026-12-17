@@ -6,7 +6,7 @@ argument-hint: ruta/al/documento.md
 
 # single
 
-Un documento de un solo fichero tiene el mismo esqueleto, las mismas clases y los mismos diagramas que una página del sitio. Lo único que cambia es de dónde salen los estilos. No enlaza hojas: lleva dentro un bloque generado, `<!-- single:style … -->`, con los tokens, `base.css` y `document.css`. Nada se copia ni se escribe a mano.
+Un documento de un solo fichero tiene el mismo esqueleto, las mismas clases y los mismos diagramas que una página del sitio. Lo único que cambia es de dónde salen los estilos. No enlaza hojas: lleva dentro un bloque generado, `<!-- single:style … -->`, con los tokens, `base.css`, `document.css`, `single.css` y `slides.css`. Nada se copia ni se escribe a mano.
 
 Si la página va a vivir en el sitio del proyecto, no es esta skill: es `document`. Si ya existe en el sitio y solo hay que sacarla como artefacto de una issue, es `change/scripts/standalone-html`.
 

@@ -27,6 +27,28 @@ Todas están en `system/css/base.css` de este repo (`asprog-design-system`); `de
 
 Las clases de relleno (`d-bar`, `d-wash-N`) no fijan trazo: `d-wash-2 d-box` es una caja con trazo y lavado al 20 %.
 
+## Prismas isométricos
+
+Un bloque en isométrico es una tapa y dos caras laterales, cada una con su tono, más la sombra proyectada que lo ancla al plano. No es un diagrama de tipo: es una forma que se usa dentro del que toque (capas, arquitectura, flujo). Se dibuja con `<polygon>`, `<polyline>` y `<line>`, sin `transform`.
+
+| Clase | Qué hace | Para qué |
+|---|---|---|
+| `d-iso-top-base`, `d-iso-left-base`, `d-iso-right-base` | Relleno de las tres caras de un bloque sin estado | Bloque base |
+| `d-iso-*-plate` | Las tres caras en el tono de la plataforma | La losa o terraza donde se apoyan los bloques |
+| `d-iso-*-solution`, `d-iso-*-pending-a`, `d-iso-*-pending-b`, `d-iso-*-proposal` | Las tres caras en el color de su rama | Un bloque ya construido, pendiente o propuesto; siempre con su etiqueta |
+| `d-iso-edge` + `d-iso-edge-base\|plate\|solution\|pending-a\|pending-b\|proposal` | Trazo de la silueta del prisma | Arista del bloque; el tono dice el estado |
+| `d-iso-inner` | Trazo interior al 55 % | La linea interior de la tapa y la arista vertical |
+| `d-iso-dashed` | Trazo discontinuo | Arista o unión discontinua |
+| `d-iso-shadow`, `d-iso-shadow-plate`, `d-iso-chasm` | Relleno de la sombra proyectada, de la plataforma y del hueco | La sombra que ancla el bloque; el hueco entre terrazas |
+| `d-iso-zone-base`, `d-iso-zone-pending-b` | Relleno lavado con trazo | Zona o ámbito bajo los bloques |
+| `d-iso-lbl-t`, `d-iso-lbl-s`, `d-iso-lbl-m` | Texto centrado en la tapa: título, subtítulo, dato | Nombre del bloque, su glosa y su cifra |
+| `d-iso-node` | Grupo pulsable: `tabindex="0"`, `role="button"` y `aria-label` | Nodo que se destaca al pulsarlo; dentro, `d-iso-sh` (la sombra) y `d-iso-body` (las caras) |
+| `d-iso-item` | Grupo que se atenúa cuando no es del paso | Conector o traza de una fase, con `data-step` |
+| `d-iso` | El `svg` que contiene el diagrama | Lleva `data-diagram="<nombre>"` si un `.doc-seg` lo gobierna |
+| `is-selected`, `is-dimmed` | Estados del nodo | Los pone el guion de la página o la skill `slides`; el estático no los usa |
+
+Estados: un nodo se marca con `d-iso-node` (no es un `g` normal), y el estado del bloque lo dicen el tono de la cara `d-iso-*-<estado>` y su arista, nunca solo el color: la etiqueta `d-iso-lbl-t` lo nombra.
+
 ## Traducción desde diagram-design
 
 Las referencias `type-*.md` ya vienen traducidas por `scripts/vendor-diagram-design.mjs`, pero la prosa sigue hablando en los términos de upstream. Esta es la equivalencia:

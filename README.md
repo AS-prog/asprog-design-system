@@ -8,7 +8,7 @@ La identidad visual es **Delphos** sobre **Cobalt Grid** (papel crema, una sola 
 
 | Ruta | Qué es |
 |---|---|
-| `system/` | La fuente del sistema: `tokens.json` (y `tokens.css`, generado), `fonts/` y las hojas `css/base.css`, `css/document.css`, `css/view.css` (vistas generadas) y `css/library.css` (sitio: barra lateral y portada); `standalone.css`, los tokens y las hojas de documento en una sola hoja para un documento de un solo fichero (generado); la capa web: `css/site.css`, `astro/` (componentes Astro) y `assets/` (figura e iconos); `design/`, el sistema en formato `DESIGN.md` por paleta y tema (generado) |
+| `system/` | La fuente del sistema: `tokens.json` (y `tokens.css`, generado), `fonts/` y las hojas `css/base.css`, `css/document.css`, `css/slides.css` (diapositivas), `css/view.css` (vistas generadas) y `css/library.css` (sitio: barra lateral y portada), más `js/deck.js` (el guion de una presentación); `standalone.css`, los tokens y las hojas de documento en una sola hoja para un documento de un solo fichero (generado); la capa web: `css/site.css`, `astro/` (componentes Astro) y `assets/` (figura e iconos); `design/`, el sistema en formato `DESIGN.md` por paleta y tema (generado) |
 | `plugins/documentation/` | El plugin: skills `method`, `document`, `single`, `change`, `check` y `site`, cada una con sus scripts y plantillas (`check/scripts/delphos-check` y su hook; `site/scripts/site.py`, las plantillas de página y una copia generada de `system/`) |
 | `plugins/diagrams/` | Los 45 tipos de diagrama de diagram-design como SVG en línea con las clases `.d-*` |
 | `examples/sample-project/` | Un proyecto ficticio (un controlador de riego) con su sitio, para probar y como modelo |
@@ -28,6 +28,8 @@ Una paleta nueva se añade en `color.palettes` de `system/tokens.json` (solo los
 ## Vídeo y diapositivas desde HTML (DESIGN.md)
 
 `npm run build` escribe en `system/design/` un `DESIGN.md` por paleta y tema: `delphos-light.md`, `delphos-dark.md`, `merkle-light.md` y `merkle-dark.md`. Es el formato design.md (frontmatter con `colors`, `typography`, `spacing` y `components`, y prosa con la intención) que leen herramientas como [HyperFrames](https://github.com/heygen-com/hyperframes) para generar vídeo a partir de HTML. Los tamaños son los de la familia `slide`, en px de 1920×1080, y el fondo es el papel de puntos, no la cuadrícula de líneas.
+
+La presentación que se ve en pantalla es `css/slides.css` con `js/deck.js`: cada lámina es un `section.doc-slide` de 1920 × 1080 dentro de `main.doc-deck`, se escala entero con un transform y se pasa con las flechas, `n` abre las notas, `v` la vista continua, `g` el índice, `t` el tema, `f` la pantalla completa, `h` esconde los controles y `p` imprime. El ejemplo está en `examples/slides/diapositivas.html`.
 
 Para usarlo en un proyecto de vídeo, se copia el que toque a su raíz como `DESIGN.md` (o se importa del paquete: `asprog-design-system/design/merkle-light.md`). No se edita a mano: se cambia `tokens.json`.
 

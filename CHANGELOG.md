@@ -2,6 +2,21 @@
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y la versión, [SemVer](https://semver.org/lang/es/).
 
+## 0.32.0 · 2026-12-17
+
+### Añadido
+- `css/slides.css`: la capa de diapositivas. Una lámina es un `section.doc-slide` de 1920 × 1080 (familia `slide`) dentro de `main.doc-deck`, con su portada invertida (`doc-slide-cover`), barra, cabecera, cuerpo, tira de hechos (`doc-slide-facts`) y pie; fuera del escenario, el panel de notas (`doc-notes`), el HUD (`doc-hud`), el índice (`doc-deck-index`), la vista continua y la impresión 16:9.
+- `js/deck.js`: el guion de una presentación. Escala el escenario, pasa de lámina con flechas, espacio, `j`/`k`, Inicio y Fin, y abre notas (`n`), lista (`v`), índice (`g`), tema (`t`), pantalla completa (`f`), oculta el HUD (`h`) e imprime (`p`). Gobierna también los prismas isométricos: pulsar un nodo lo destaca y un `.doc-seg` cambia el estado por `data-val`.
+- Gramática de prismas isométricos en `css/base.css`: caras `d-iso-{top,left,right}-{base,plate,solution,pending-a,pending-b,proposal}`, aristas `d-iso-edge`, interiores `d-iso-inner`, sombras `d-iso-shadow`, zonas `d-iso-zone-*`, etiquetas `d-iso-lbl-*` y nodos `d-iso-node` con sus estados `is-selected` e `is-dimmed`. Siempre con etiqueta: el tono no es la única pista.
+- 20 tokens de color `iso-*` (caras por estado y dos sombras) en claro, oscuro e impresión; 5 de movimiento (`dur-fast`, `dur-slow`, `ease-out`, `ease-in-out`, `ease-drawer`); `notes-width` en `layout`; `slide-pip-w`, `slide-pip-cur` y `slide-pip-h` en `slide`.
+- `examples/slides/diapositivas.html`: ejemplo de tres láminas con una figura de prismas isométricos, control segmentado, notas, índice y HUD.
+- `delphos-check`: la hoja `css/slides.css` como cuarta hoja de una presentación, con su esqueleto propio (`main.doc-deck` y al menos un `section.doc-slide`) y sin exigir `id` en los `h2`.
+- `scripts/check-css.mjs`: admite `@page` sin valores a mano, como ya hacía con `@media`, porque `var()` no entra en `@page`.
+
+### Cambiado
+- `standalone.css` incluye también `css/slides.css`, así que un documento de un solo fichero puede llevar diapositivas.
+- `guide.md` §1, §2 y §6, `rules.md` (reglas 4, 5 y 6), el contrato de estilo de `diagram` y el README describen las diapositivas y los prismas.
+
 ## 0.31.1 · 2026-12-17
 
 ### Corregido

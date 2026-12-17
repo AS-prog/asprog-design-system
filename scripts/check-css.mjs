@@ -13,6 +13,7 @@ for (const f of files) {
     const code = line.replace(/\/\*.*?\*\//g, '');
     if (/^\s*\.d-(t|tm|sm)\b/.test(code)) return; // textos de SVG, excepción documentada
     if (/^\s*@media/.test(code)) return; // var() no entra en @media: el breakpoint se documenta junto al token
+    if (/^\s*@page/.test(code)) return; // var() no entra en @page: la diapositiva escribe su tamaño y slide-width lo documenta
     for (const m of code.matchAll(/(?<![\w.-])(-?\d*\.?\d+)(rem|px|ch|s|ms)\b/g)) {
       const v = m[1] + m[2];
       if (allowed.has(v)) continue;

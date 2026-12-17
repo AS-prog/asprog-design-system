@@ -90,6 +90,63 @@ figcaption strong { color: var(--ink); font-weight: 600; }
 .g-stop { color: var(--stop); }
 .g-warn { color: var(--warn); }
 .g-ok   { color: var(--ok); }
+
+/* Prismas isométricos: un bloque es una tapa y dos caras laterales, cada una con su tono,
+   más la sombra proyectada que lo ancla al plano. El estado lo dicen el tono de la cara y
+   la arista, y siempre va con su etiqueta: el color no es la única pista. */
+.d-iso-top-base { fill: var(--iso-base-top); }
+.d-iso-left-base { fill: var(--iso-base-left); }
+.d-iso-right-base { fill: var(--iso-base-right); }
+.d-iso-top-plate { fill: var(--iso-plate-top); }
+.d-iso-left-plate { fill: var(--iso-plate-left); }
+.d-iso-right-plate { fill: var(--iso-plate-right); }
+.d-iso-top-solution { fill: var(--iso-solution-top); }
+.d-iso-left-solution { fill: var(--iso-solution-left); }
+.d-iso-right-solution { fill: var(--iso-solution-right); }
+.d-iso-top-pending-a { fill: var(--iso-pending-a-top); }
+.d-iso-left-pending-a { fill: var(--iso-pending-a-left); }
+.d-iso-right-pending-a { fill: var(--iso-pending-a-right); }
+.d-iso-top-pending-b { fill: var(--iso-pending-b-top); }
+.d-iso-left-pending-b { fill: var(--iso-pending-b-left); }
+.d-iso-right-pending-b { fill: var(--iso-pending-b-right); }
+.d-iso-top-proposal { fill: var(--iso-proposal-top); }
+.d-iso-left-proposal { fill: var(--iso-proposal-left); }
+.d-iso-right-proposal { fill: var(--iso-proposal-right); }
+.d-iso-edge { fill: none; stroke-width: var(--diagram-stroke); stroke-linejoin: miter; }
+.d-iso-inner { fill: none; stroke-width: var(--diagram-stroke); opacity: .55; }
+.d-iso-edge-base { stroke: var(--ink); }
+.d-iso-edge-plate { stroke: var(--ink); opacity: .55; }
+.d-iso-edge-solution { stroke: var(--solution); }
+.d-iso-edge-pending-a { stroke: var(--pending-a); }
+.d-iso-edge-pending-b { stroke: var(--pending-b); }
+.d-iso-edge-proposal { stroke: var(--proposal); }
+.d-iso-dashed { stroke-dasharray: 4 3; }
+.d-iso-shadow { fill: var(--iso-shadow); }
+.d-iso-shadow-plate { fill: var(--iso-shadow-plate); }
+.d-iso-chasm { fill: var(--iso-shadow-plate); }
+.d-iso-zone-base { fill: var(--ink); fill-opacity: .04; stroke: var(--rule-soft); stroke-width: var(--diagram-stroke); }
+.d-iso-zone-pending-b { fill: var(--pending-b); fill-opacity: .08; stroke: var(--pending-b); stroke-opacity: .3; stroke-width: var(--diagram-stroke); }
+.d-iso-lbl-t { fill: var(--ink); font-family: var(--f-body); font-size: var(--t-1); font-weight: 600; text-anchor: middle; }
+.d-iso-lbl-s { fill: var(--muted); font-family: var(--f-body); font-size: var(--t-1); text-anchor: middle; }
+.d-iso-lbl-m { fill: var(--solution); font-family: var(--f-mono); font-size: var(--t-1); font-weight: 500; text-anchor: middle; }
+.d-muted { color: var(--muted); }
+.d-iso { color: var(--ink); }
+
+/* Un nodo se destaca al pulsarlo o al recorrer una fase: sube el cuerpo, la sombra se
+   aclara y lo que no es del paso se atenúa. Solo transform y opacity. */
+.d-iso-node { cursor: pointer; outline: none; transition: opacity var(--dur) var(--ease-out); }
+.d-iso-node .d-iso-body { transition: transform var(--dur) var(--ease-out); }
+.d-iso-node .d-iso-sh { transition: opacity var(--dur) var(--ease-out); }
+.d-iso-item { transition: opacity var(--dur) var(--ease-out); }
+.d-iso-node.is-dimmed { opacity: .28; }
+.d-iso-item.is-dimmed { opacity: .22; }
+.d-iso-node.is-selected .d-iso-body { transform: translateY(calc(var(--s-2) * -1)); }
+.d-iso-node.is-selected .d-iso-sh { opacity: .55; }
+.d-iso-node:focus-visible .d-iso-body { filter: drop-shadow(0 0 1px var(--ink)); }
+@media (hover: hover) and (pointer: fine) {
+  .d-iso-node:not(.is-selected):hover .d-iso-body { transform: translateY(calc(var(--s-1) * -1)); }
+  .d-iso-node:not(.is-selected):hover .d-iso-sh { opacity: .72; }
+}
 .figwrap { background: var(--paper); border-radius: var(--r-2); padding: var(--s-7) var(--s-5) var(--s-6); margin-top: var(--s-7); }
 .figwrap figcaption { margin-top: var(--s-4); }
 
@@ -113,6 +170,7 @@ code { font-family: var(--f-mono); font-size: .875em; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .001ms !important; }
+  .d-iso-node.is-selected .d-iso-body, .d-iso-node:hover .d-iso-body { transform: none !important; }
 }
 
 /* Eyebrow */
