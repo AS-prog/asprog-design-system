@@ -4,7 +4,7 @@ import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, write
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { classes, SHIPPED, standaloneCss, version } from './build.mjs';
+import { classes, paletteSheets, PALETTE_DIR, SHIPPED, standaloneCss, version } from './build.mjs';
 import { loadTokens } from './tokens-lib.mjs';
 import { buildDesignMd, designTargets } from './design-md.mjs';
 
@@ -40,6 +40,16 @@ if (shippedVersion !== version()) errors.push(`el plugin lleva el sistema v${shi
 const listed = JSON.parse(readFileSync(join(PLUGIN, 'skills', 'check', 'classes.json'), 'utf8'));
 if (JSON.stringify(listed) !== JSON.stringify(classes())) errors.push('skills/check/classes.json no coincide con las hojas: ejecuta npm run build');
 if (readFileSync(join(ROOT, 'system', 'standalone.css'), 'utf8') !== standaloneCss()) errors.push('system/standalone.css no coincide con tokens.json y las hojas: ejecuta npm run build');
+{
+  const sheets = paletteSheets();
+  for (const p of sheets) {
+    let got;
+    try { got = readFileSync(join(ROOT, 'system', p.file), 'utf8'); } catch { errors.push(`falta system/${p.file}: ejecuta npm run build`); continue; }
+    if (got !== p.css) errors.push(`system/${p.file} no coincide con tokens.json y las hojas: ejecuta npm run build`);
+  }
+  const want = new Set(sheets.map((p) => relative(PALETTE_DIR, p.file)));
+  for (const f of readdirSync(join(ROOT, 'system', PALETTE_DIR))) if (!want.has(f)) errors.push(`system/${PALETTE_DIR}/${f} sobra: ejecuta npm run build`);
+}
 const tokensVersion = JSON.parse(readFileSync(join(ROOT, 'system', 'tokens.json'), 'utf8')).version;
 if (tokensVersion !== version()) errors.push(`system/tokens.json dice v${tokensVersion} y package.json, v${version()}`);
 for (const name of ['documentation', 'diagrams']) {
