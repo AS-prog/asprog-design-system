@@ -1,9 +1,12 @@
 # Proyecto de ejemplo: un controlador de riego ficticio. Sirve para probar el
-# plugin documentation (npm test) y como modelo de un proyecto real.
+# plugin documentation (npm test) y como modelo de un proyecto real. Guarda la
+# copia del sistema (system) para poder abrirlo sin red, también desde la nube;
+# un proyecto real enlaza jsDelivr, el valor por defecto.
 
 [project]
 name = "Riego · ejemplo"
 brand = "riego-management"
+system = "docs/design-system"
 
 [[section]]
 title = "Método"
