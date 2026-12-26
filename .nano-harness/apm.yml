@@ -2,5 +2,5 @@ name: asprog-design-system
 version: 0.1.0
 dependencies:
   apm:
-    - AS-prog/knowledge-packages/packages/role-pi-builder#role-pi-builder-v0.13.0
-    - AS-prog/knowledge-packages/packages/role-pi-diagnostician#role-pi-diagnostician-v0.13.0
+    - AS-prog/knowledge-packages/packages/role-pi-builder#role-pi-builder-v0.13.1
+    - AS-prog/knowledge-packages/packages/role-pi-diagnostician#role-pi-diagnostician-v0.13.1
