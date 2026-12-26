@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es" data-theme="auto">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Piezas con comportamiento</title>
+    <meta name="description" content="El pliegue y el conmutador de UI SDK, pintados con los tokens de Delphos." />
+    <link rel="stylesheet" href="../../system/tokens.css" />
+    <link rel="stylesheet" href="../../system/css/base.css" />
+    <link rel="stylesheet" href="../../system/css/document.css" />
+    <link rel="stylesheet" href="../../system/css/ui.css" />
+    <script>
+      try {
+        var t = localStorage.getItem('tema');
+        if (t === 'auto' || t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
+    <script type="module" src="../../system/ui/web.js"></script>
+  </head>
+  <body>
+    <div class="doc">
+      <header class="doc-bar">
+        <span class="doc-brand">riego-management / ui-sdk</span>
+        <button class="doc-theme" type="button" aria-label="Cambiar tema">Tema</button>
+      </header>
+
+      <header class="doc-header">
+        <h1>Piezas con comportamiento</h1>
+        <p class="lede">El comportamiento viene de UI SDK y Delphos solo lo pinta con tokens. Sin JavaScript, cada panel queda abierto. El botón de tema es una preferencia de UI SDK guardada con la clave <code>tema</code>.</p>
+      </header>
+
+      <article class="doc-prose">
+        <h2 id="pliegue">Pliegue</h2>
+        <ui-collapsible default-open>
+          <ui-collapsible-trigger><button type="button" aria-expanded="true">Lectura de sensores</button></ui-collapsible-trigger>
+          <ui-collapsible-panel>
+            <ul>
+              <li><a href="#pliegue">Cómo funciona</a></li>
+              <li><a href="#pliegue" aria-current="page">RS 01 · Lector</a></li>
+              <li><a href="#pliegue">RS 02 · Lectura por lotes</a></li>
+            </ul>
+          </ui-collapsible-panel>
+        </ui-collapsible>
+        <ui-collapsible>
+          <ui-collapsible-trigger><button type="button" aria-expanded="true">Programación del riego</button></ui-collapsible-trigger>
+          <ui-collapsible-panel>
+            <ul>
+              <li><a href="#pliegue">Cómo funciona</a></li>
+              <li><a href="#pliegue">Calendario de turnos</a></li>
+            </ul>
+          </ui-collapsible-panel>
+        </ui-collapsible>
+
+        <h2 id="conmutador">Conmutador</h2>
+        <p>
+          <ui-toggle><button type="button" aria-pressed="false">Solo válvulas abiertas</button></ui-toggle>
+          <ui-toggle default-pressed><button type="button" aria-pressed="true">Mostrar caudal</button></ui-toggle>
+          <ui-toggle disabled><button type="button" aria-pressed="false">Modo manual</button></ui-toggle>
+        </p>
+      </article>
+
+      <footer class="doc-footer">
+        <span>Ejemplo de UI SDK 0.1.0-beta.25</span>
+        <span>asprog-design-system</span>
+      </footer>
+    </div>
+
+    <script type="module" src="../../system/js/theme.js"></script>
+  </body>
+</html>

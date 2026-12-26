@@ -2,6 +2,20 @@
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y la versión, [SemVer](https://semver.org/lang/es/).
 
+## 0.33.0 · sin publicar
+
+Rama de la migración a UI SDK (ADR 0009). No se fusiona mientras UI SDK siga en beta con el acuerdo de Vercel.
+
+### Añadido
+- `system/ui/`: el cargador de `@ui-sdk/web` 0.1.0-beta.25 con `collapsible` y `toggle`, `layer.css` y `core.js` (solo `createLocalStorage` y `createPreference`). Lo genera `npm run ui` desde `uiSdk` en `package.json`.
+- `css/ui.css`: pinta las partes de UI SDK por `data-slot` y sus atributos de estado, solo con tokens.
+- `js/theme.js`: el tema como preferencia de UI SDK, con la clave `tema` de siempre; se sincroniza entre pestañas.
+- `examples/ui/`: las piezas en un documento.
+
+### Cambiado
+- `ThemeToggle.astro` usa `js/theme.js`. `ThemeScript.astro` acepta también `auto`.
+- `delphos-check`, regla 4: admite `css/ui.css` detrás de `library.css`.
+
 ## 0.32.0 · 2026-12-17
 
 ### Añadido
