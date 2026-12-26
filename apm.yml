@@ -2,7 +2,7 @@ name: asprog-design-system
 version: 0.1.0
 dependencies:
   apm:
-    - AS-prog/knowledge-packages/packages/role-director-rules#role-director-rules-v0.13.0
+    - AS-prog/knowledge-packages/packages/role-director-rules#role-director-rules-v0.14.0
 compilation:
   agents_md:
     mode: managed_section
