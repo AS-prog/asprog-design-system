@@ -2,6 +2,15 @@
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y la versión, [SemVer](https://semver.org/lang/es/).
 
+## 0.33.0 · 2026-12-30
+
+### Añadido
+- `change`: `templates/artifacts/lote.md` abre con «Objetivo», el documento intermedio entre el plan y los tickets: el mismo texto que la sección «Objetivo» del issue de lote (`lote.yml` de nano-harness), su «Se logra cuando» y una fila con el plan, el lote y lo que desbloquea.
+- `change`: la ficha de `templates/artifacts/cierre.md` lleva el objetivo, su «Se logra cuando», si se logró (sí, en parte o no) y su prueba.
+
+### Cambiado
+- `change/SKILL.md` describe el objetivo del lote y su casilla en la lista.
+
 ## 0.32.0 · 2026-12-17
 
 ### Añadido

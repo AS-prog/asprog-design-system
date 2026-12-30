@@ -15,6 +15,10 @@ date: <AAAA-MM-DD>
 |---|---|---|---|---|---|
 | #<N> | <#a #b> | <rama · commit> | <fechas> | <commit> | <#M o —> |
 
+| Objetivo | Se logra cuando | ¿Se logró? | Prueba |
+|---|---|---|---|
+| <copiado del issue de lote> | <copiado de `lote-<N>-<tema>.html`> | <sí · en parte · no> | <la orden y su salida, o qué falta y dónde sigue> |
+
 ## Diseño: lo previsto y lo construido
 
 <La figura de `lote-<N>-<tema>.html` sin redibujar: cada pieza con su estado (construido, con ajuste, no construido, añadido) y un marcador numerado por ajuste. Patrón: `diagram`, references/pattern-batch-design.md. Si el lote se partió o se relanzó, aquí va el diseño entero y cada pieza dice qué issue la trajo; el cierre del sucesor solo enlaza a este.>

@@ -9,9 +9,17 @@ date: <AAAA-MM-DD>
 
 <Una frase: qué deja el lote y qué riesgo quita.>
 
-## Diseño: qué crea este lote
+## Objetivo
 
-<Una frase: qué se puede hacer al terminar que hoy no se puede.>
+<El mismo texto que la sección «Objetivo» del issue de lote: en una o dos frases, qué se podrá hacer al terminar este lote que hoy no se puede. Sale de lo que desbloquea en el mapa del plan, no de juntar los títulos de los tickets.>
+
+**Se logra cuando** <el resultado que se ve y se compara: una orden con su salida, una pantalla, una cifra.>
+
+| Plan | Este lote | Desbloquea |
+|---|---|---|
+| #<plan> | <su paso en el plan> | <#lote siguiente o lo que queda posible> |
+
+## Diseño: qué crea este lote
 
 <Figura por bandas, una por ticket, con `data-piece` en cada caja y cada flecha. Patrón: `diagram`, references/pattern-batch-design.md.>
 
